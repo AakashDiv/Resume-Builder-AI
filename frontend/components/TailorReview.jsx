@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useResumeBuilder } from "../context/ResumeBuilderContext.jsx";
+import { updatePendingApply } from "../services/pendingApply.js";
 import { createTailoredResume, fetchSavedResume, setCurrentResumeId, setPendingDesign } from "../services/savedResumeApi.js";
 import { applyTailoring, hasPlaceholder, toLines } from "../utils/applyTailoring.js";
 import { getMeaningfulExperience } from "./ResumePdf/common/previewUtils.js";
@@ -56,6 +57,7 @@ export default function TailorReview({ result, source, jobTitle }) {
       const item = await createTailoredResume({ base, data, jobTitle });
       loadDraft(item.data);
       setCurrentResumeId(item.id);
+      updatePendingApply({ resumeId: item.id }); // an application in progress picks up the new copy
       setPendingDesign(item.templateId, item.designSettings);
       navigate(item.templateId ? `/app/resume-builder?template=${item.templateId}` : "/app/resume-builder");
     } catch (err) {

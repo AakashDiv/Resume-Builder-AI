@@ -75,7 +75,9 @@ router.post(
     body("role").optional().isString().withMessage("role must be a string"),
     body("company").optional().isString().withMessage("company must be a string"),
     body("jobDescriptionText").optional().isString().withMessage("jobDescriptionText must be a string"),
-    body("resumeText").optional().isString().isLength({ max: 50000 }).withMessage("resumeText must be under 50000 characters")
+    body("resumeText").optional().isString().isLength({ max: 50000 }).withMessage("resumeText must be under 50000 characters"),
+    body("resumeName").optional().isString().isLength({ max: 120 }).withMessage("resumeName is too long"),
+    body("resumeSkills").optional().isArray({ max: 50 }).withMessage("resumeSkills must be a list")
   ],
   generateCoverLetter
 );

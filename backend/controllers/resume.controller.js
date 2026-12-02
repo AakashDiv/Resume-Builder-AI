@@ -80,7 +80,9 @@ export const generateCoverLetter = asyncHandler(async (req, res) => {
     role: req.body.role,
     company: req.body.company,
     jobDescriptionText: req.body.jobDescriptionText,
-    resumeText: req.body.resumeText
+    resumeText: req.body.resumeText,
+    resumeName: req.body.resumeName,
+    resumeSkills: req.body.resumeSkills
   });
 
   res.status(200).json(result);

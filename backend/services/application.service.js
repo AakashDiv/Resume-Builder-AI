@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Application from "../models/Application.js";
 import CandidateProfile from "../models/CandidateProfile.js";
 import Job from "../models/Job.js";
@@ -9,9 +10,9 @@ import { enqueueQueuedApplicationsForUser, getAutoApplyQueueStatus } from "./que
 import { tailorResumeToJob } from "./resumeTailor.service.js";
 import { generateCoverLetterForJob } from "./coverLetter.service.js";
 
-const VALID_STATUSES = ["queued", "applied", "viewed", "responded", "rejected", "failed"];
+const VALID_STATUSES = ["saved", "queued", "applied", "viewed", "responded", "interview", "offer", "rejected", "failed"];
 
-function buildApplicationItem(application) {
+export function buildApplicationItem(application) {
   const job = application.jobId || {};
   return {
     id: application._id,
@@ -24,13 +25,16 @@ function buildApplicationItem(application) {
     updatedAt: application.updatedAt,
     coverLetter: application.coverLetter,
     resumeVersion: application.resumeVersion,
+    resumeTitle: application.resumeTitle,
+    notes: application.notes,
     job: {
       id: job._id,
       title: job.title,
       company: job.company,
       platform: job.platform,
       location: job.location,
-      applyUrl: job.applyUrl
+      applyUrl: job.applyUrl,
+      description: job.description
     }
   };
 }
@@ -161,7 +165,7 @@ export async function listApplicationsForUser(userId) {
       accumulator[application.status] = (accumulator[application.status] || 0) + 1;
       return accumulator;
     },
-    { total: 0, queued: 0, applied: 0, viewed: 0, responded: 0, rejected: 0, failed: 0 }
+    { total: 0, ...Object.fromEntries(VALID_STATUSES.map((status) => [status, 0])) }
   );
 
   return {
@@ -171,7 +175,9 @@ export async function listApplicationsForUser(userId) {
 }
 
 export async function getApplicationForUser(userId, applicationId) {
-  const application = await Application.findOne({ _id: applicationId, candidateId: userId }).populate("jobId");
+  const application = mongoose.isValidObjectId(applicationId)
+    ? await Application.findOne({ _id: applicationId, candidateId: userId }).populate("jobId")
+    : null;
   if (!application) {
     throw new ApiError(404, "Application not found");
   }
@@ -184,21 +190,20 @@ export async function updateApplicationStatusForUser(userId, applicationId, stat
     throw new ApiError(400, "Invalid application status");
   }
 
-  const update = {
-    status,
-    failReason: status === "failed" ? String(failReason || "").trim() : "",
-    appliedAt: status === "applied" ? new Date() : undefined
-  };
-
-  const application = await Application.findOneAndUpdate(
-    { _id: applicationId, candidateId: userId },
-    update,
-    { new: true }
-  ).populate("jobId");
-
+  const application = mongoose.isValidObjectId(applicationId)
+    ? await Application.findOne({ _id: applicationId, candidateId: userId })
+    : null;
   if (!application) {
     throw new ApiError(404, "Application not found");
   }
+
+  application.status = status;
+  application.failReason = status === "failed" ? String(failReason || "").trim() : "";
+  // The first time it was applied stays on record as the status moves on.
+  if (status === "applied" && !application.appliedAt) application.appliedAt = new Date();
+  if (status === "saved" || status === "queued") application.appliedAt = null;
+  await application.save();
+  await application.populate("jobId");
 
   return buildApplicationItem(application);
 }

@@ -37,7 +37,9 @@ export async function generateCoverLetterForJob({
   role,
   company,
   jobDescriptionText,
-  resumeText
+  resumeText,
+  resumeName,
+  resumeSkills
 }) {
   const [user, profile, job] = await Promise.all([
     User.findById(userId).select("_id name email"),
@@ -52,7 +54,10 @@ export async function generateCoverLetterForJob({
   const effectiveRole = String(role || job?.title || "").trim();
   const effectiveCompany = String(company || job?.company || "").trim();
   const effectiveDescription = String(jobDescriptionText || job?.description || "").trim();
-  const skills = profile?.extractedProfile?.skills || [];
+  // The chosen resume wins over the stored profile, including in the template fallback.
+  const chosenSkills = Array.isArray(resumeSkills) ? resumeSkills.map((item) => String(item).trim()).filter(Boolean) : [];
+  const skills = chosenSkills.length ? chosenSkills : profile?.extractedProfile?.skills || [];
+  const candidateName = String(resumeName || "").trim() || profile?.extractedProfile?.fullName || user.name;
 
   if (!effectiveRole && !effectiveDescription) {
     throw new ApiError(400, "Provide a job description or select a saved job");
@@ -61,7 +66,7 @@ export async function generateCoverLetterForJob({
   if (!openaiClient) {
     return {
       coverLetter: buildFallbackCoverLetter({
-        name: profile?.extractedProfile?.fullName || user.name,
+        name: candidateName,
         role: effectiveRole,
         company: effectiveCompany,
         skills,
@@ -86,7 +91,7 @@ export async function generateCoverLetterForJob({
           role: "user",
           content: JSON.stringify({
             candidate: {
-              name: profile?.extractedProfile?.fullName || user.name,
+              name: candidateName,
               targetRole: profile?.extractedProfile?.targetRole || "",
               skills,
               summary: profile?.summary || "",
@@ -122,7 +127,7 @@ export async function generateCoverLetterForJob({
 
     return {
       coverLetter: buildFallbackCoverLetter({
-        name: profile?.extractedProfile?.fullName || user.name,
+        name: candidateName,
         role: effectiveRole,
         company: effectiveCompany,
         skills,

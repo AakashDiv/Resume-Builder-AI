@@ -27,6 +27,7 @@ import AdminLayout from "../layout/AdminLayout.jsx";
 import AdminProtectedRoute from "../layout/AdminProtectedRoute.jsx";
 import AdminLoginPage from "../pages/admin/AdminLoginPage.jsx";
 import AdminDashboardPage from "../pages/admin/AdminDashboardPage.jsx";
+import ApplyReviewPage from "../pages/ApplyReviewPage.jsx";
 import AdminBlogsListPage from "../pages/admin/AdminBlogsListPage.jsx";
 import AdminBlogEditorPageNew from "../pages/admin/AdminBlogEditorPage.jsx";
 import AdminMediaPage from "../pages/admin/AdminMediaPage.jsx";
@@ -42,6 +43,7 @@ const appRoutes = [
   { path: "tailor-resume", element: <TailorResumePage /> },
   { path: "cover-letter", element: <CoverLetterPage /> },
   { path: "applications", element: <ApplicationsPage /> },
+  { path: "apply", element: <ApplyReviewPage /> },
   { path: "subscription", element: <SubscriptionPage /> },
   { path: "profile", element: <ProfilePage /> },
   { path: "admin/blogs", element: <AdminBlogsPage /> },

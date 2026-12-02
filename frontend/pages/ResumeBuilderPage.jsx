@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { exportResumePdf } from "../utils/resumeExport.js";
+import { readPendingApply } from "../services/pendingApply.js";
 import SavedResumesModal from "../components/SavedResumesModal.jsx";
 import { isAuthenticated } from "../services/authStorage.js";
 import { clearPendingDesign, readPendingDesign, saveCurrentResume } from "../services/savedResumeApi.js";
 import { createPortal } from "react-dom";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import {
@@ -1250,6 +1251,12 @@ export default function ResumeBuilderPage() {
             </button>
           </div>
         </header>
+        {readPendingApply()?.job?.title && isAuthenticated() ? (
+          <p className="mx-4 mt-3 rounded-xl bg-blue-50 px-4 py-2 text-sm text-blue-800">
+            Preparing an application for <strong>{readPendingApply().job.title}</strong>. Save your changes, then{" "}
+            <Link to="/app/apply" className="font-bold underline">return to the review</Link>.
+          </p>
+        ) : null}
         {saveNotice ? <p className="mb-4 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700">{saveNotice}</p> : null}
 
         <div className={`premium-engagement-grid mb-5 ${activeStep === "finalize" ? "is-finalize-compact" : ""}`}>

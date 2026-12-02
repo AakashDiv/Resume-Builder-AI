@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import ApplicationDetails from "../components/ApplicationDetails.jsx";
+import { readPendingApply } from "../services/pendingApply.js";
 import { fetchApplications, updateApplicationStatus } from "../services/applicationsApi.js";
 
-const STATUS_OPTIONS = ["queued", "applied", "viewed", "responded", "rejected", "failed"];
+const STATUS_OPTIONS = ["saved", "queued", "applied", "viewed", "responded", "interview", "offer", "rejected", "failed"];
 
 export default function ApplicationsPage() {
   const [loading, setLoading] = useState(true);
@@ -12,9 +14,11 @@ export default function ApplicationsPage() {
   const [error, setError] = useState("");
   const [isUpgradeRequired, setIsUpgradeRequired] = useState(false);
   const [toast, setToast] = useState(null);
+  const [openId, setOpenId] = useState("");
+  const pending = readPendingApply();
 
-  async function loadApplications() {
-    setLoading(true);
+  async function loadApplications({ quiet = false } = {}) {
+    if (!quiet) setLoading(true);
     setError("");
 
     try {
@@ -58,7 +62,7 @@ export default function ApplicationsPage() {
         type: "success",
         message: `Application updated to ${nextStatus}.`
       });
-      await loadApplications();
+      await loadApplications({ quiet: true });
     } catch (err) {
       setToast({
         type: "error",
@@ -126,9 +130,16 @@ export default function ApplicationsPage() {
           >
             Dashboard
           </Link>
+          <Link
+            to="/app/apply"
+            state={{ job: { title: "", company: "", url: "" } }}
+            className="rounded-xl border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+          >
+            + Add application
+          </Link>
           <button
             type="button"
-            onClick={loadApplications}
+            onClick={() => loadApplications()}
             className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
           >
             Refresh
@@ -136,13 +147,23 @@ export default function ApplicationsPage() {
         </div>
       </div>
 
+      {pending?.job?.title ? (
+        <p className="rounded-2xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          You have an unfinished application for <strong>{pending.job.title}</strong>.{" "}
+          <Link to="/app/apply" className="font-bold underline">Continue</Link>
+        </p>
+      ) : null}
+
       {summary ? (
-        <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-7">
+        <div className="grid gap-4 grid-cols-2 md:grid-cols-5">
           <SummaryCard label="Total" value={summary.total || 0} />
+          <SummaryCard label="Saved" value={summary.saved || 0} />
           <SummaryCard label="Queued" value={summary.queued || 0} />
           <SummaryCard label="Applied" value={summary.applied || 0} />
           <SummaryCard label="Viewed" value={summary.viewed || 0} />
           <SummaryCard label="Responded" value={summary.responded || 0} />
+          <SummaryCard label="Interview" value={summary.interview || 0} />
+          <SummaryCard label="Offer" value={summary.offer || 0} />
           <SummaryCard label="Rejected" value={summary.rejected || 0} />
           <SummaryCard label="Failed" value={summary.failed || 0} />
         </div>
@@ -151,7 +172,7 @@ export default function ApplicationsPage() {
       <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         {!items.length ? (
           <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
-            No applications yet. Save a matched job from the dashboard to create your first tracked application.
+            No applications yet. Use “Prepare to apply” on a job, or “+ Add application” to record one you sent elsewhere.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -164,12 +185,14 @@ export default function ApplicationsPage() {
                   <th className="pb-3 pr-4 font-semibold">Match</th>
                   <th className="pb-3 pr-4 font-semibold">Status</th>
                   <th className="pb-3 pr-4 font-semibold">Updated</th>
-                  <th className="pb-3 font-semibold">Link</th>
+                  <th className="pb-3 pr-4 font-semibold">Link</th>
+                  <th className="pb-3 font-semibold"><span className="sr-only">Details</span></th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((item) => (
-                  <tr key={item.id} className="border-b border-slate-100 dark:border-slate-800">
+                  <Fragment key={item.id}>
+                  <tr className="border-b border-slate-100 dark:border-slate-800">
                     <td className="py-4 pr-4">
                       <div className="font-semibold">{item.job?.title || "Untitled role"}</div>
                       <div className="text-xs text-slate-500 dark:text-slate-400">{item.job?.platform || item.source}</div>
@@ -197,8 +220,8 @@ export default function ApplicationsPage() {
                     <td className="py-4 pr-4 text-slate-500 dark:text-slate-400">
                       {item.updatedAt ? new Date(item.updatedAt).toLocaleString() : "-"}
                     </td>
-                    <td className="py-4">
-                      {item.job?.applyUrl ? (
+                    <td className="py-4 pr-4">
+                      {/^https?:/i.test(item.job?.applyUrl || "") ? (
                         <a
                           href={item.job.applyUrl}
                           target="_blank"
@@ -211,7 +234,25 @@ export default function ApplicationsPage() {
                         "-"
                       )}
                     </td>
+                    <td className="py-4">
+                      <button
+                        type="button"
+                        aria-expanded={openId === item.id}
+                        onClick={() => setOpenId(openId === item.id ? "" : item.id)}
+                        className="font-semibold text-blue-600"
+                      >
+                        {openId === item.id ? "Hide" : "Details"}
+                      </button>
+                    </td>
                   </tr>
+                  {openId === item.id ? (
+                    <tr>
+                      <td colSpan={8} className="pb-4">
+                        <ApplicationDetails item={item} onChanged={() => loadApplications({ quiet: true })} />
+                      </td>
+                    </tr>
+                  ) : null}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { fetchCurrentUser } from "../services/authApi.js";
 import { fetchMatchedJobs, runMatchCalculation } from "../services/matchApi.js";
 import { fetchProfile } from "../services/profileApi.js";
 import { fetchApplications } from "../services/applicationsApi.js";
-import { fetchQueueStatus, manualApply, setAutoApplyEnabled } from "../services/applyApi.js";
+import { fetchQueueStatus, setAutoApplyEnabled } from "../services/applyApi.js";
 import { disableScheduler, enableScheduler, fetchSchedulerStatus } from "../services/schedulerApi.js";
 import ResumeUploadCard from "../components/ResumeUploadCard.jsx";
 
@@ -272,7 +272,7 @@ function JobCard({ item, user, applyingJobId, onApply }) {
             color: isPro ? "#fff" : "var(--t3)",
             opacity: isApplying ? 0.6 : 1, transition: "all 0.15s",
           }}>
-          {isApplying ? "Saving..." : isPro ? "Save App" : "🔒 Pro"}
+          {isPro ? "Prepare to apply" : "🔒 Pro"}
         </button>
       </div>
     </article>
@@ -414,6 +414,7 @@ function AppSnapshot({ applicationSummary, isPro }) {
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 export default function DashboardPage() {
+  const navigate = useNavigate();
   const [loading,          setLoading]          = useState(true);
   const [refreshing,       setRefreshing]       = useState(false);
   const [applyingJobId,    setApplyingJobId]    = useState("");
@@ -499,15 +500,12 @@ export default function DashboardPage() {
     } finally { setTogglingScheduler(false); }
   }
 
-  async function handleManualApply(jobId) {
-    setApplyingJobId(jobId); setToast(null);
-    try {
-      const result = await manualApply(jobId);
-      await loadDashboard(false);
-      setToast({ type: "success", message: `Application saved for ${result.application?.job?.title || "selected job"}.` });
-    } catch (err) {
-      setToast({ type: "error", message: err?.response?.data?.message || "Unable to create application." });
-    } finally { setApplyingJobId(""); }
+  function handleManualApply(jobId) {
+    const job = matches.find((item) => item.job.id === jobId)?.job;
+    if (!job) return;
+    navigate("/app/apply", {
+      state: { jobId: job.id, job: { title: job.title, company: job.company, location: job.location, platform: job.platform, url: job.applyUrl, description: job.description || "" } }
+    });
   }
 
   // ── Loading skeleton ──

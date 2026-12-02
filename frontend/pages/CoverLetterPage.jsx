@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { fetchMatchedJobs } from "../services/matchApi.js";
 import { generateCoverLetter } from "../services/resumeApi.js";
 import ResumeSourcePicker from "../components/ResumeSourcePicker.jsx";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { downloadCoverLetterPdf } from "../utils/coverLetterPdf.js";
 
 const initialForm = { jobId: "", role: "", company: "", jobDescriptionText: "" };
 
@@ -84,6 +85,7 @@ function JobPill({ item, selected, onClick }) {
 export default function CoverLetterPage() {
   const [jobs,             setJobs]             = useState([]);
   const handedOver = useLocation().state || {};
+  const navigate = useNavigate();
   const [form,             setForm]             = useState(() => ({
     ...initialForm,
     role: handedOver.role || "",
@@ -417,6 +419,18 @@ export default function CoverLetterPage() {
                   onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--cyan)"; e.currentTarget.style.color = "var(--cyan)"; }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.color = "var(--t2)"; }}>
                   ↓ .txt
+                </button>
+                <button type="button" onClick={() => downloadCoverLetterPdf(result, { company: form.company })} style={{
+                  padding: "7px 14px", borderRadius: 9, fontSize: 12, fontWeight: 600, cursor: "pointer",
+                  background: "var(--bg-card2)", border: "1px solid var(--border)", color: "var(--t2)",
+                }}>
+                  ↓ PDF
+                </button>
+                <button type="button" onClick={() => navigate("/app/apply", { state: { coverLetter: result, job: { title: form.role, company: form.company, description: form.jobDescriptionText } } })} style={{
+                  padding: "7px 14px", borderRadius: 9, fontSize: 12, fontWeight: 700, cursor: "pointer",
+                  background: "#2563eb", border: "1px solid #2563eb", color: "#fff",
+                }}>
+                  Apply →
                 </button>
               </div>
             )}

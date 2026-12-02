@@ -84,7 +84,7 @@ export default function AppShell() {
     };
   }, [location.pathname]);
 
-  const currentTitle = useMemo(() => titleByPath[location.pathname] || "Dashboard", [location.pathname]);
+  const currentTitle = useMemo(() => titleByPath[location.pathname] || (location.pathname === "/app/apply" ? "Apply" : "Dashboard"), [location.pathname]);
 
   function handleLogout() {
     clearToken();

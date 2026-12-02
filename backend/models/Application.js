@@ -26,6 +26,9 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       default: ""
     },
+    resumeId: { type: mongoose.Schema.Types.ObjectId, ref: "Resume", default: null },
+    resumeTitle: { type: String, default: "" },
+    notes: { type: String, maxlength: 2000, default: "" },
     source: {
       type: String,
       enum: ["manual", "auto"],
@@ -33,7 +36,7 @@ const applicationSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["queued", "applied", "viewed", "responded", "rejected", "failed"],
+      enum: ["saved", "queued", "applied", "viewed", "responded", "interview", "offer", "rejected", "failed"],
       default: "queued"
     },
     appliedAt: {

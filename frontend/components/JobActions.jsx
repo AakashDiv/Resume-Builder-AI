@@ -55,6 +55,13 @@ export default function JobActions({ job }) {
       )}
       <button type="button" style={style} onClick={() => navigate("/app/tailor-resume", { state })}>Tailor resume</button>
       <button type="button" style={style} onClick={() => navigate("/app/cover-letter", { state })}>Cover letter</button>
+      <button
+        type="button"
+        style={{ ...style, background: "#2563eb", borderColor: "#2563eb", color: "#fff" }}
+        onClick={() => navigate("/app/apply", { state: { job: { title: job.title, company: job.company, location: job.location, platform: job.platform, url: job.url, description } } })}
+      >
+        Prepare to apply
+      </button>
       {match?.missing_keywords?.length ? (
         <span style={{ fontSize: 11, color: "var(--t3)", flexBasis: "100%" }}>
           Missing: {match.missing_keywords.slice(0, 6).join(", ")}
