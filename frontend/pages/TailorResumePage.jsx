@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import ResumeSourcePicker from "../components/ResumeSourcePicker.jsx";
+import TailorReview from "../components/TailorReview.jsx";
 import { tailorResume } from "../services/resumeApi.js";
 
 const initialForm = {
@@ -8,7 +10,13 @@ const initialForm = {
 };
 
 export default function TailorResumePage() {
-  const [form, setForm] = useState(initialForm);
+  const handedOver = useLocation().state || {};
+  const [form, setForm] = useState(() => ({
+    resumeText: handedOver.resumeText || initialForm.resumeText,
+    jobDescriptionText: handedOver.jobDescriptionText || initialForm.jobDescriptionText
+  }));
+  const [source, setSource] = useState(handedOver.source || "");
+  const [usedSource, setUsedSource] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -27,7 +35,8 @@ export default function TailorResumePage() {
 
     try {
       const data = await tailorResume(form);
-      setResult(data);
+      setUsedSource(source);
+      setResult({ ...data, run: Date.now() });
     } catch (err) {
       if (err?.response?.status === 403) {
         setError("This is a Pro feature. Upgrade your plan to use Resume Tailoring.");
@@ -59,7 +68,18 @@ export default function TailorResumePage() {
           </span>
         </div>
 
-        <ResumeSourcePicker value={form.resumeText} onPick={(resumeText) => setForm((prev) => ({ ...prev, resumeText }))} />
+        {handedOver.role ? (
+          <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            Tailoring for: {[handedOver.role, handedOver.company].filter(Boolean).join(" at ")}
+          </p>
+        ) : null}
+
+        <ResumeSourcePicker
+          value={form.resumeText}
+          initialSource={handedOver.source}
+          onSource={setSource}
+          onPick={(resumeText) => setForm((prev) => ({ ...prev, resumeText }))}
+        />
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <label className="block">
@@ -97,6 +117,8 @@ export default function TailorResumePage() {
           {loading ? "Tailoring..." : "Tailor Resume"}
         </button>
       </form>
+
+      {result ? <TailorReview key={result.run} result={result} source={usedSource} jobTitle={handedOver.role} /> : null}
 
       {result ? (
         <div className="grid gap-6 xl:grid-cols-2">

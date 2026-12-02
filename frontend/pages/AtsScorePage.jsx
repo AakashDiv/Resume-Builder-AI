@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import ResumeSourcePicker from "../components/ResumeSourcePicker.jsx";
 import { scoreResume } from "../services/resumeApi.js";
 
@@ -8,7 +9,13 @@ const initialForm = {
 };
 
 export default function AtsScorePage() {
-  const [form, setForm] = useState(initialForm);
+  const navigate = useNavigate();
+  const handedOver = useLocation().state || {};
+  const [form, setForm] = useState(() => ({
+    resumeText: handedOver.resumeText || initialForm.resumeText,
+    jobDescriptionText: handedOver.jobDescriptionText || initialForm.jobDescriptionText
+  }));
+  const [source, setSource] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -50,7 +57,7 @@ export default function AtsScorePage() {
           Paste your resume and a job description to find missing keywords, scoring gaps, and fixes before you apply.
         </p>
 
-        <ResumeSourcePicker value={form.resumeText} onPick={(resumeText) => setForm((prev) => ({ ...prev, resumeText }))} />
+        <ResumeSourcePicker value={form.resumeText} onSource={setSource} onPick={(resumeText) => setForm((prev) => ({ ...prev, resumeText }))} />
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <label className="block">
@@ -89,12 +96,15 @@ export default function AtsScorePage() {
             {loading ? "Scoring..." : "Calculate ATS Score"}
           </button>
 
-          <button
-            type="button"
-            className="rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-600/10"
-          >
-            Optimize to 90+
-          </button>
+          {result ? (
+            <button
+              type="button"
+              onClick={() => navigate("/app/tailor-resume", { state: { ...form, source } })}
+              className="rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-600/10"
+            >
+              Fix this resume for this job →
+            </button>
+          ) : null}
         </div>
       </form>
 

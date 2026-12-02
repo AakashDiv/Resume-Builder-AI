@@ -10,10 +10,11 @@ const DRAFT = "draft";
  * "Which resume?" selector. On first load it fills in the primary saved resume
  * (or the builder draft) without ever overwriting text the user already typed.
  */
-export default function ResumeSourcePicker({ value, onPick, showPreview = false }) {
+export default function ResumeSourcePicker({ value, onPick, onSource, initialSource = "", showPreview = false }) {
   const { resumeData } = useResumeBuilder();
   const [items, setItems] = useState([]);
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialSource);
+  useEffect(() => { onSource?.(selected); }, [selected]);
   const [error, setError] = useState("");
   const valueRef = useRef(value);
   valueRef.current = value;

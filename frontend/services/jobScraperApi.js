@@ -51,6 +51,7 @@ export function normalizeJobRow(row) {
     location: row.location || row.job_location || "",
     source: row.source || row.source_keyword || row.portal || "",
     posted_at: row.posted_at || row.date_posted || "",
-    url: row.url || row.job_url || ""
+    url: row.url || row.job_url || "",
+    description: row.description || row.job_description_summary || ""
   };
 }

@@ -8,7 +8,9 @@ export default function AdminLoginPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() =>
+    new URLSearchParams(window.location.search).get("expired") === "1" ? "Your admin session has expired. Please sign in again." : ""
+  );
 
   useEffect(() => {
     if (isAdminAuthenticated) navigate("/admin/dashboard", { replace: true });

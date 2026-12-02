@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { fetchMatchedJobs } from "../services/matchApi.js";
 import { generateCoverLetter } from "../services/resumeApi.js";
 import ResumeSourcePicker from "../components/ResumeSourcePicker.jsx";
+import { useLocation } from "react-router-dom";
 
 const initialForm = { jobId: "", role: "", company: "", jobDescriptionText: "" };
 
@@ -82,7 +83,13 @@ function JobPill({ item, selected, onClick }) {
 // ── Main Page ───────────────────────────────────────────────────────────────
 export default function CoverLetterPage() {
   const [jobs,             setJobs]             = useState([]);
-  const [form,             setForm]             = useState(initialForm);
+  const handedOver = useLocation().state || {};
+  const [form,             setForm]             = useState(() => ({
+    ...initialForm,
+    role: handedOver.role || "",
+    company: handedOver.company || "",
+    jobDescriptionText: handedOver.jobDescriptionText || ""
+  }));
   const [loadingJobs,      setLoadingJobs]      = useState(true);
   const [generating,       setGenerating]       = useState(false);
   const [upgradeRequired,  setUpgradeRequired]  = useState(false);

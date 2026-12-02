@@ -61,3 +61,47 @@ export async function saveCurrentResume({ data, templateId, designSettings }, { 
   setCurrentResumeId(response.data.item.id);
   return response.data.item;
 }
+
+/* A new copy for one job; the resume it came from is left untouched. */
+export async function createTailoredResume({ base, data, jobTitle }) {
+  const title = [base.title || defaultTitle(base.data), jobTitle ? `for ${jobTitle}` : "(tailored)"].join(" ").slice(0, 120);
+  const response = await api.post("/resumes", {
+    title,
+    data,
+    templateId: base.templateId || "",
+    designSettings: base.designSettings || {},
+    plainText: resumeToText(data)
+  });
+  return response.data.item;
+}
+
+/* The primary saved resume, or the builder draft when nothing is saved. */
+export async function fetchDefaultResumeText(draft) {
+  const items = await listSavedResumes().catch(() => []);
+  const primary = items.find((item) => item.isPrimary);
+  if (primary) {
+    const item = await fetchSavedResume(primary.id);
+    return { text: item.plainText || resumeToText(item.data), source: primary.id };
+  }
+  const text = draft?.header?.fullName?.trim() ? resumeToText(draft) : "";
+  return { text, source: text ? "draft" : "" };
+}
+
+const DESIGN_KEY = "resume_builder_pending_design";
+
+/* Carries a resume's design over to the builder when another page opens it. */
+export function setPendingDesign(templateId, design) {
+  sessionStorage.setItem(DESIGN_KEY, JSON.stringify({ templateId, design: design || {} }));
+}
+
+export function readPendingDesign() {
+  try {
+    return JSON.parse(sessionStorage.getItem(DESIGN_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingDesign() {
+  sessionStorage.removeItem(DESIGN_KEY);
+}

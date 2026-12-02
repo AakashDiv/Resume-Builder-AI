@@ -100,6 +100,7 @@ function fallbackTailor({ resumeText, jobDescriptionText }) {
   });
 
   return {
+    ai: false,
     improved_resume: improvedResume,
     rewritten_summary: improvedSummary,
     rewritten_top_5_bullets: improvedBullets.slice(0, 5),
@@ -176,6 +177,7 @@ export async function tailorResumeToJob({ resumeText, jobDescriptionText }) {
     });
 
     return {
+      ai: true,
       improved_resume: improvedResume,
       rewritten_summary: rewrittenSummary,
       rewritten_top_5_bullets: rewrittenTop5Bullets,

@@ -15,4 +15,20 @@ adminApi.interceptors.request.use((config) => {
   return config;
 });
 
+/* An expired admin token is dropped and the admin is sent back to sign in. */
+adminApi.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const sentToken = error.config?.headers?.Authorization;
+    const isLogin = String(error.config?.url || "").includes("/admin-auth/login");
+    if (error.response?.status === 401 && sentToken && !isLogin && sentToken === `Bearer ${localStorage.getItem(ADMIN_TOKEN_KEY)}`) {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      if (window.location.pathname.startsWith("/admin") && window.location.pathname !== "/admin/login") {
+        window.location.assign("/admin/login?expired=1");
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default adminApi;

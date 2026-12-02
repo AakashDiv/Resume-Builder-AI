@@ -17,7 +17,8 @@ function tokenize(text) {
     .toLowerCase()
     .replace(/[^a-z0-9\s+#.]/g, " ")
     .split(/\s+/)
-    .map((word) => word.trim())
+    // "experience." and "experience" are the same word; a leading dot (".net") is kept
+    .map((word) => word.trim().replace(/\.+$/, ""))
     .filter((word) => word.length > 2)
     .filter((word) => !STOP_WORDS.has(word));
 }
@@ -30,8 +31,16 @@ function termFrequency(words) {
   return map;
 }
 
+/* Words every job post uses; suggesting them as "missing keywords" is noise. */
+const JOB_POST_FILLER = new Set([
+  "need","needs","needed","looking","hiring","join","required","requirement","requirements","require","requires",
+  "experience","experienced","candidate","candidates","role","job","work","working","team","company","years","year",
+  "plus","good","strong","knowledge","skills","skill","ability","must","should","will","have","has","our","your",
+  "you","who","are","including","etc","preferred","responsibilities","responsibility","opportunity","position","apply"
+]);
+
 function topKeywordsFromJD(jobDescriptionText, limit = 25) {
-  const words = tokenize(jobDescriptionText);
+  const words = tokenize(jobDescriptionText).filter((word) => !JOB_POST_FILLER.has(word));
   const freq = termFrequency(words);
 
   return [...freq.entries()]

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { exportResumePdf } from "../utils/resumeExport.js";
 import SavedResumesModal from "../components/SavedResumesModal.jsx";
 import { isAuthenticated } from "../services/authStorage.js";
-import { saveCurrentResume } from "../services/savedResumeApi.js";
+import { clearPendingDesign, readPendingDesign, saveCurrentResume } from "../services/savedResumeApi.js";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import ReactQuill from "react-quill";
@@ -859,7 +859,9 @@ export default function ResumeBuilderPage() {
   const [saveNotice, setSaveNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
-  const pendingDesignRef = useRef(null);
+  const [handedOver] = useState(readPendingDesign);
+  const pendingDesignRef = useRef(handedOver);
+  useEffect(() => clearPendingDesign, []);
 
   const normalizedResult = useMemo(() => normalizeResumeForPdf(resumeData), [resumeData]);
   const resumeForRender = useMemo(
@@ -887,8 +889,9 @@ export default function ResumeBuilderPage() {
   useEffect(() => {
     const nextDefaults = getTemplateColorDefaults(selectedTemplate);
     // A saved resume brings its own design, which wins over the template defaults.
-    const saved = pendingDesignRef.current;
-    pendingDesignRef.current = null;
+    const pending = pendingDesignRef.current;
+    const saved = pending?.templateId === selectedTemplate.id ? pending.design : null;
+    if (!saved) pendingDesignRef.current = null;
     setDesignSettings((prev) => ({ ...prev, ...nextDefaults, ...saved }));
   }, [selectedTemplate.id]);
 
@@ -1070,7 +1073,10 @@ export default function ResumeBuilderPage() {
       showNotice(`Saved to your account: ${item.title}`);
       return true;
     } catch (error) {
-      showNotice(`Saved on this device only. ${error?.response?.data?.message || "The server could not be reached."}`);
+      const reason = error?.response?.status === 401
+        ? "Your session has expired. Log in again to save to your account."
+        : error?.response?.data?.message || "The server could not be reached.";
+      showNotice(`Saved on this device only. ${reason}`);
       return false;
     } finally {
       setSaving(false);
@@ -1081,7 +1087,7 @@ export default function ResumeBuilderPage() {
     const templateId = getTemplateById(item.templateId).id;
     loadDraft(item.data);
     if (templateId !== selectedTemplate.id) {
-      pendingDesignRef.current = item.designSettings;
+      pendingDesignRef.current = { templateId, design: item.designSettings };
       selectTemplate(templateId);
     } else {
       setDesignSettings((prev) => ({ ...prev, ...item.designSettings }));

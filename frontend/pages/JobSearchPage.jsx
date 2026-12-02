@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import JobActions from "../components/JobActions.jsx";
 import { exportJobsAsCsv, getDownloadUrl, normalizeJobRow, runScraper } from "../services/jobScraperApi.js";
 
 // ── Constants (unchanged) ──────────────────────────────────────────────────
@@ -228,6 +229,7 @@ function JobCard({ job, index }) {
           {job.company && job.location && <span style={{ color: "var(--border2)", fontSize: 10 }}>·</span>}
           {job.location && <span style={{ fontSize: 12, color: "var(--t3)" }}>📍 {job.location}</span>}
         </div>
+        <JobActions job={job} />
       </div>
 
       {/* Platform + source badges */}
@@ -549,7 +551,7 @@ export default function JobSearchPage() {
             ) : view === "cards" ? (
               <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                 {visibleRows.map((job, i) => (
-                  <JobCard key={`${job.url || i}-${i}`} job={job} index={i} />
+                  <JobCard key={job.url || `${job.title}-${job.company}-${i}`} job={job} index={i} />
                 ))}
               </div>
             ) : (
