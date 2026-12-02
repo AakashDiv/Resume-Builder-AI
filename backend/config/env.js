@@ -42,6 +42,8 @@ export const env = {
   openAiApiKey: process.env.OPENAI_API_KEY || "",
   openAiModel: process.env.OPENAI_MODEL || "gpt-4.1-mini",
   rapidApiKey: process.env.RAPIDAPI_KEY || "",
+  openWebNinjaApiKey: process.env.OPENWEBNINJA_API_KEY || "",
+  jsearchCountry: (process.env.JSEARCH_COUNTRY || "in").toLowerCase(),
   jsearchHost: process.env.JSEARCH_HOST || "jsearch.p.rapidapi.com",
   jsearchNumPages: Math.max(1, Number(process.env.JSEARCH_NUM_PAGES || 1)),
   redisUrl: process.env.REDIS_URL || "redis://127.0.0.1:6379",

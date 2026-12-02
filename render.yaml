@@ -32,6 +32,18 @@ services:
         sync: false
       - key: OPENAI_MODEL
         value: gpt-4.1-mini
+      - key: OPENWEBNINJA_API_KEY
+        sync: false
+      - key: RAPIDAPI_KEY
+        sync: false
+      - key: JSEARCH_COUNTRY
+        value: in
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_JWT_SECRET
+        sync: false
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_WEBHOOK_SECRET

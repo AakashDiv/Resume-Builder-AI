@@ -45,7 +45,7 @@ before(async () => {
     cwd: fileURLToPath(new URL("..", import.meta.url)),
     env: {
       ...process.env, MONGO_URI: DB, PORT: String(PORT), NODE_ENV: "development", JWT_SECRET: randomBytes(32).toString("hex"),
-      OPENAI_API_KEY: "", RAPIDAPI_KEY: "", EMAIL_ENABLED: "false", QUEUE_ENABLED: "false", SCHEDULER_ENABLED: "false"
+      OPENAI_API_KEY: "", RAPIDAPI_KEY: "", OPENWEBNINJA_API_KEY: "", EMAIL_ENABLED: "false", QUEUE_ENABLED: "false", SCHEDULER_ENABLED: "false"
     }
   });
   server.stdout.on("data", (chunk) => (output += chunk));

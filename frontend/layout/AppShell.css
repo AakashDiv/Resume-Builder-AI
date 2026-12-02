@@ -1,0 +1,14 @@
+/* Icon-only app menu, used where a page needs the full width */
+.app26-shell.is-rail .app-sidebar { padding: 16px 10px !important; }
+.app26-shell.is-rail .app-sidebar > div:first-child { padding: 0 0 14px !important; }
+.app26-shell.is-rail .app-sidebar > div:first-child > div:first-child { justify-content: center; }
+.app26-shell.is-rail .app-sidebar > div:first-child > div:first-child > div:last-child,
+.app26-shell.is-rail .app-sidebar > div:first-child > span,
+.app26-shell.is-rail .app-sidebar .app-nav-label,
+.app26-shell.is-rail .app-sidebar nav a > span:not(.app-nav-label) { display: none !important; }
+.app26-shell.is-rail .app-sidebar nav a { justify-content: center; padding-inline: 0 !important; }
+.app26-shell.is-rail .app-sidebar > div:last-child button { justify-content: center !important; overflow: hidden; padding-inline: 0 !important; font-size: 0 !important; }
+.app26-shell.is-rail .app-sidebar > div:last-child button::first-letter { font-size: 15px; }
+.app26-shell.is-rail .app-sidebar > div:last-child button::after { font-size: 15px; }
+.app26-shell.is-rail .app-sidebar > div:last-child button:first-child::after { content: "◐"; }
+.app26-shell.is-rail .app-sidebar > div:last-child button:last-child::after { content: "↪"; }

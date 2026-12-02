@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { exportResumePdf } from "../utils/resumeExport.js";
 import { readPendingApply } from "../services/pendingApply.js";
 import { getTemplateColorDefaults, isColorSettingUsed } from "../utils/templateColors.js";
+import "./ResumeBuilderPage.css";
 import SavedResumesModal from "../components/SavedResumesModal.jsx";
 import { isAuthenticated } from "../services/authStorage.js";
 import { clearPendingDesign, readPendingDesign, saveCurrentResume } from "../services/savedResumeApi.js";
@@ -53,6 +54,14 @@ const steps = [
   { key: "additional", label: "Additional Details", icon: FaCirclePlus },
   { key: "finalize", label: "Finalize", icon: FaFlagCheckered }
 ];
+const STEP_HINTS = {
+  header: "Your name and how a recruiter can reach you.",
+  experience: "Start with your most recent role. Short bullets with results work best.",
+  education: "Degrees, courses and anything you want to highlight from them.",
+  skills: "Six to sixteen skills that match the roles you want.",
+  summary: "Two or three sentences that sum up what you offer.",
+  additional: "Projects, certifications, languages and other sections."
+};
 const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = 1123;
 const A4_WIDTH_MM = "210mm";
@@ -568,7 +577,7 @@ export default function ResumeBuilderPage() {
 
   const [activeStep, setActiveStep] = useState("header");
   const [downloading, setDownloading] = useState(false);
-  const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const initialTemplate = useMemo(() => getTemplateById(searchParams.get("template")), [searchParams]);
@@ -866,184 +875,104 @@ export default function ResumeBuilderPage() {
   const activeStepLabel = steps.find((item) => item.key === activeStep)?.label || "Resume Builder";
   const missingChecks = (qualityReport.checks || []).filter((check) => check.status !== "ok");
 
-  return (
-    <div
-      className={`premium-builder grid print:block ${
-        activeStep === "finalize"
-          ? isSidebarExpanded
-            ? "xl:grid-cols-[240px,minmax(0,1fr)]"
-            : "xl:grid-cols-[78px,minmax(0,1fr)]"
-          : isSidebarExpanded
-            ? "xl:grid-cols-[240px,minmax(0,1fr),340px]"
-            : "xl:grid-cols-[78px,minmax(0,1fr),340px]"
-      } min-h-screen`}
-    >
-      <aside className={`premium-sidebar ${isSidebarExpanded ? "is-expanded" : "is-compact"} print:hidden`}>
-        <div>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            {isSidebarExpanded ? (
-              <div>
-                <p className="text-xs font-black uppercase text-slate-500">Your Progress</p>
-                <p className="mt-1 text-sm font-bold text-slate-950">{progressPercent}% complete</p>
-              </div>
-            ) : <span />}
-            <button
-              type="button"
-              onClick={() => setIsSidebarExpanded((prev) => !prev)}
-              className="premium-icon-button"
-              title={isSidebarExpanded ? "Collapse sidebar" : "Expand sidebar"}
-            >
-              {isSidebarExpanded ? <FaChevronLeft aria-hidden /> : <FaBars aria-hidden />}
-            </button>
-          </div>
-          <div className="premium-progress-ring" style={{ "--progress": progressPercent }}>
-            <svg viewBox="0 0 72 72" aria-hidden>
-              <circle cx="36" cy="36" r="30" />
-              <circle cx="36" cy="36" r="30" />
-            </svg>
-            <strong>{progressPercent}%</strong>
-          </div>
-          {isSidebarExpanded ? (
-            <p className="mt-2 text-xs text-slate-500">
-              {progressPercent === 100 ? "Complete" : `${steps.length - 1 - Object.values(completedMap).filter(Boolean).length} steps left`}
-            </p>
-          ) : null}
-        </div>
+  const isFinal = activeStep === "finalize";
+  const pageLabel = `${estimatedPages} page${estimatedPages > 1 ? "s" : ""}`;
+  const closeMenu = (event) => event.currentTarget.closest("details")?.removeAttribute("open");
+  const menuAction = (action) => (event) => {
+    closeMenu(event);
+    action();
+  };
 
-        <nav className="mt-5 space-y-2">
-          {steps.map((step) => {
+  return (
+    <div className={`premium-builder rb print:block ${isFinal ? "is-final" : ""}`}>
+      <div className="rb-head print:hidden">
+        <div className="rb-bar">
+          <div className="rb-id">
+            <h1>{selectedTemplate.name}</h1>
+            <p>
+              <button type="button" className="rb-link" onClick={() => window.location.assign("/templates")}>Change template</button>
+              {" · "}Autosaved on this device
+            </p>
+          </div>
+          <div className="rb-stats">
+            <span className="rb-stat">Complete <b>{progressPercent}%</b></span>
+            <span className="rb-stat">Score <b>{qualityReport.score}</b></span>
+            <span className="rb-stat"><b>{pageLabel}</b></span>
+          </div>
+          <div className="rb-actions">
+            <details className="rb-menu" onMouseLeave={(event) => event.currentTarget.removeAttribute("open")} onToggle={() => setConfirmReset(false)}>
+              <summary className="rb-btn">More ▾</summary>
+              <div className="rb-menu-list">
+                <button type="button" onClick={menuAction(() => setIsLibraryOpen(true))}>My Resumes</button>
+                <button type="button" onClick={menuAction(() => setIsUploadOpen(true))}>Upload Resume</button>
+                <button type="button" onClick={menuAction(fillDemoData)}>Fill Demo Data</button>
+                <button
+                  type="button"
+                  className="is-danger"
+                  onClick={(event) => {
+                    if (!confirmReset) return setConfirmReset(true);
+                    closeMenu(event);
+                    setConfirmReset(false);
+                    resetDraft();
+                  }}
+                >
+                  {confirmReset ? "Click again to clear" : "Reset Draft"}
+                </button>
+              </div>
+            </details>
+            <button type="button" className="rb-btn" onClick={() => handleSaveDraft()} disabled={saving}>
+              {saving ? "Saving..." : "Save Resume"}
+            </button>
+            {!isFinal ? (
+              <>
+                <button type="button" className="rb-btn" onClick={() => setIsPreviewOpen(true)}>
+                  <FaEye aria-hidden /> Preview
+                </button>
+                <button type="button" className="rb-btn is-primary" onClick={() => downloadPdf()} disabled={downloading}>
+                  <FaDownload aria-hidden /> {downloading ? "Preparing..." : "Download PDF"}
+                </button>
+              </>
+            ) : null}
+          </div>
+        </div>
+        <nav className="rb-steps" aria-label="Resume sections">
+          {steps.map((step, index) => {
             const active = activeStep === step.key;
             const done = completedMap[step.key];
-            const StepIcon = step.icon;
             return (
               <button
                 key={step.key}
+                type="button"
                 onClick={() => setActiveStep(step.key)}
-                className={`premium-step-button ${active ? "is-active" : ""} ${done ? "is-done" : ""} ${isSidebarExpanded ? "is-expanded" : "is-compact"}`}
+                aria-current={active ? "step" : undefined}
+                className={`premium-step-button ${active ? "is-active" : ""} ${done ? "is-done" : ""}`}
                 title={step.label}
               >
-                {isSidebarExpanded ? (
-                  <>
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="premium-step-icon">{done ? <FaCheck aria-hidden /> : steps.findIndex((item) => item.key === step.key) + 1}</span>
-                      <span className="min-w-0">
-                        <span className="block truncate">{step.label}</span>
-                        <span className="block text-[10px] font-semibold text-slate-400">{done ? "Done" : active ? "In progress" : "Pending"}</span>
-                      </span>
-                    </span>
-                    <span className={`text-xs ${done ? "text-emerald-600" : active ? "text-blue-600" : "text-slate-400"}`}>
-                      {done ? <FaCircleCheck aria-label="Complete" /> : active ? <FaChevronRight aria-label="Current" /> : <FaCircle aria-label="Not started" />}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="premium-step-icon">
-                      {done ? <FaCheck aria-hidden /> : steps.findIndex((item) => item.key === step.key) + 1}
-                    </span>
-                    <span className="premium-step-label">{step.label}</span>
-                  </>
-                )}
+                <span className="premium-step-icon">{done && !active ? <FaCheck aria-hidden /> : index + 1}</span>
+                <span className="premium-step-label">{step.label}</span>
               </button>
             );
           })}
         </nav>
+      </div>
 
-        {isSidebarExpanded ? (
-          <div className="premium-ats-card premium-template-chip mt-5">
-            <p className="text-xs font-black uppercase text-slate-500">Template</p>
-            <div className="mt-3 flex items-center justify-between">
-              <span className="inline-flex h-3 w-3 rounded-full" style={{ background: selectedTemplate.accent || "#06B6D4" }} />
-              <span className="text-xs font-bold text-slate-500">{selectedTemplate.category}</span>
-            </div>
-            <p className="mt-2 text-xs font-bold leading-5 text-slate-500">{selectedTemplate.name}</p>
-            <button type="button" onClick={() => window.location.assign("/templates")} className="mt-2 text-xs font-black text-blue-600">Change</button>
+      {readPendingApply()?.job?.title && isAuthenticated() ? (
+        <p className="rb-banner is-info">
+          Preparing an application for <strong>{readPendingApply().job.title}</strong>. Save your changes, then{" "}
+          <Link to="/app/apply" className="font-bold underline">return to the review</Link>.
+        </p>
+      ) : null}
+      {saveNotice ? <p role="status" className="rb-banner is-ok">{saveNotice}</p> : null}
+
+      <section className="premium-editor-panel print:hidden">
+        {!isFinal ? (
+          <div className="rb-title">
+            <h2>{activeStepLabel}</h2>
+            <p>{STEP_HINTS[activeStep]}</p>
           </div>
         ) : null}
-      </aside>
 
-      <section className={`premium-editor-panel print:hidden ${activeStep === "finalize" ? "is-finalize" : ""}`}>
-        <header className="premium-action-bar">
-          <div className="premium-action-title-row">
-            <button
-              type="button"
-              onClick={goToPreviousStep}
-              disabled={activeStep === "header"}
-              className="premium-builder-back-button"
-              aria-label="Back to previous section"
-            >
-              <FaChevronLeft />
-            </button>
-            <div className="min-w-0">
-              <p className="premium-step-number-chip">{String(activeStepIndex + 1).padStart(2, "0")}</p>
-              <h2 className="mt-1 text-3xl font-black text-slate-950">{activeStepLabel}</h2>
-              <p className="mt-1 text-sm text-slate-500">Template: {selectedTemplate.name} · Autosaved locally</p>
-            </div>
-          </div>
-          <div className="premium-toolbar">
-            <button
-              type="button"
-              onClick={() => setIsUploadOpen(true)}
-              className="premium-ghost-button"
-            >
-              Upload Resume
-            </button>
-            <button
-              type="button"
-              onClick={fillDemoData}
-              className="premium-ghost-button"
-            >
-              Fill Demo Data
-            </button>
-            <button onClick={resetDraft} className="premium-ghost-button">
-              Reset Draft
-            </button>
-            <button type="button" onClick={() => handleSaveDraft()} disabled={saving} className="premium-ghost-button">
-              {saving ? "Saving..." : "Save Resume"}
-            </button>
-            <button type="button" onClick={() => setIsLibraryOpen(true)} className="premium-ghost-button">
-              My Resumes
-            </button>
-            <button
-              onClick={() => setIsPreviewOpen(true)}
-              className="premium-secondary-button"
-            >
-              <FaEye className="text-xs" />
-              <span>Preview</span>
-            </button>
-            <button onClick={downloadPdf} className="premium-primary-button">
-              <FaDownload className="text-xs" />
-              <span>{downloading ? "Preparing..." : "Download PDF"}</span>
-            </button>
-          </div>
-        </header>
-        {readPendingApply()?.job?.title && isAuthenticated() ? (
-          <p className="mx-4 mt-3 rounded-xl bg-blue-50 px-4 py-2 text-sm text-blue-800">
-            Preparing an application for <strong>{readPendingApply().job.title}</strong>. Save your changes, then{" "}
-            <Link to="/app/apply" className="font-bold underline">return to the review</Link>.
-          </p>
-        ) : null}
-        {saveNotice ? <p className="mb-4 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700">{saveNotice}</p> : null}
-
-        <div className={`premium-engagement-grid mb-5 ${activeStep === "finalize" ? "is-finalize-compact" : ""}`}>
-          <div>
-            <p className="text-xs font-bold uppercase text-slate-500">Completion</p>
-            <p className="mt-1 text-2xl font-black text-slate-950">{progressPercent}%</p>
-          </div>
-          <div>
-            <p className="text-xs font-bold uppercase text-slate-500">Resume Score</p>
-            <p className="mt-1 text-2xl font-black text-slate-950">{qualityReport.score}/100</p>
-          </div>
-          <div>
-            <p className="text-xs font-bold uppercase text-slate-500">Missing Sections</p>
-            <p className="mt-1 text-2xl font-black text-slate-950">{Math.max(0, Object.values(completedMap).filter((done) => !done).length - 1)}</p>
-          </div>
-          <div>
-            <p className="text-xs font-bold uppercase text-slate-500">Pages</p>
-            <p className="mt-1 text-2xl font-black text-slate-950">{estimatedPages}</p>
-          </div>
-        </div>
-
-        <div className={`transition-all duration-300 ${activeStep === "finalize" ? "premium-finalize-stage" : ""}`}>
+        <div className={`rb-body ${isFinal ? "premium-finalize-stage" : ""}`}>
           {renderStepForm(activeStep, resumeData, {
             updateHeader,
             updateSummary,
@@ -1079,48 +1008,34 @@ export default function ResumeBuilderPage() {
             qualityReport
           })}
         </div>
-        <div className="premium-nav-footer">
-          <button
-            type="button"
-            onClick={goToPreviousStep}
-            disabled={activeStep === "header"}
-            className="premium-ghost-button disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            ← Previous Section
-          </button>
-          <span>Step {activeStepIndex + 1} of {steps.length}</span>
-          <button
-            type="button"
-            onClick={goToNextStep}
-            disabled={activeStep === "finalize"}
-            className="premium-primary-button disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Next Section →
-          </button>
-        </div>
+        {!isFinal ? (
+          <div className="premium-nav-footer">
+            <button type="button" className="rb-btn" onClick={goToPreviousStep} disabled={activeStep === "header"}>← Previous</button>
+            <span>Step {activeStepIndex + 1} of {steps.length}</span>
+            <button type="button" className="rb-btn is-primary" onClick={goToNextStep}>Next: {steps[activeStepIndex + 1]?.label} →</button>
+          </div>
+        ) : null}
       </section>
 
       {activeStep !== "finalize" ? (
       <section className="premium-preview-panel print:border-0 print:bg-white print:p-0">
         <div className="premium-preview-header print:hidden">
-          <div className="premium-live-label">
-            <span />
-            <p className="text-xs font-black uppercase text-slate-500">Live Resume Preview</p>
-            <p className="mt-1 text-sm font-bold text-slate-950">A4 document · {estimatedPages} page{estimatedPages > 1 ? "s" : ""}</p>
+          <div>
+            <p className="rb-preview-title">Live preview</p>
+            <p className="rb-preview-sub">A4 document · {pageLabel}</p>
           </div>
-          <div className="premium-zoom-controls">
-            <button type="button" onClick={() => setPreviewZoom((value) => Math.max(0.65, Number((value - 0.1).toFixed(2))))}>-</button>
-            <span>{Math.round(previewZoom * 100)}%</span>
-            <button type="button" onClick={() => setPreviewZoom((value) => Math.min(1.25, Number((value + 0.1).toFixed(2))))}>+</button>
+          <div className="rb-tools">
+            {estimatedPages > 1 ? (
+              <button type="button" className="rb-btn" onClick={fitToOnePage} disabled={Boolean(fit)}>
+                {fit ? "Fitting..." : "Fit to 1 page"}
+              </button>
+            ) : null}
+            <div className="premium-zoom-controls">
+              <button type="button" aria-label="Zoom out" onClick={() => setPreviewZoom((value) => Math.max(0.65, Number((value - 0.1).toFixed(2))))}>−</button>
+              <span>{Math.round(previewZoom * 100)}%</span>
+              <button type="button" aria-label="Zoom in" onClick={() => setPreviewZoom((value) => Math.min(1.25, Number((value + 0.1).toFixed(2))))}>+</button>
+            </div>
           </div>
-        </div>
-        <div className="premium-page-indicator print:hidden">
-          <span>Page 1</span>
-          {estimatedPages > 1 ? (
-            <button type="button" onClick={fitToOnePage} disabled={Boolean(fit)} className="font-bold text-blue-600 disabled:opacity-60">
-              {fit ? "Fitting..." : "Fit to 1 page"}
-            </button>
-          ) : <span>Single-page target</span>}
         </div>
         <div ref={previewViewportRef} className="premium-preview-viewport">
           <div style={{ width: `${A4_WIDTH_PX * effectivePreviewScale}px`, height: `${previewContentHeight * effectivePreviewScale}px`, overflow: "hidden" }}>
@@ -1143,11 +1058,6 @@ export default function ResumeBuilderPage() {
             </div>
           </div>
         </div>
-        <footer className="premium-preview-footer print:hidden">
-          <span>{selectedTemplate.name}</span>
-          <button type="button" onClick={() => window.location.assign("/templates")}>Change</button>
-          <em>Page 1 of {estimatedPages}</em>
-        </footer>
       </section>
       ) : null}
 

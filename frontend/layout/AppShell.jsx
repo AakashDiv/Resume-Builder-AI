@@ -1,3 +1,4 @@
+import "./AppShell.css";
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { clearToken } from "../services/authStorage.js";
@@ -92,6 +93,9 @@ export default function AppShell() {
     return () => query.removeEventListener("change", update);
   }, []);
 
+  const isBuilder = location.pathname === "/app/resume-builder";
+  const rail = isWide && isBuilder; // the builder needs the width
+
   const currentTitle = useMemo(() => titleByPath[location.pathname] || (location.pathname === "/app/apply" ? "Apply" : "Dashboard"), [location.pathname]);
 
   function handleLogout() {
@@ -102,14 +106,14 @@ export default function AppShell() {
   const isPro = plan === "pro";
 
   return (
-    <div className={`app26-shell ${darkMode ? "theme-dark" : "theme-light"}`} style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--t1)", display: "flex" }}>
+    <div className={`app26-shell ${darkMode ? "theme-dark" : "theme-light"}${rail ? " is-rail" : ""}`} style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--t1)", display: "flex" }}>
 
       {/* ── Sidebar ── */}
-      <aside style={{
+      <aside className="app-sidebar" style={{
         position: isWide ? "sticky" : "fixed",
         top: 0, left: 0,
         visibility: isWide || sidebarOpen ? "visible" : "hidden",
-        height: "100vh", width: 240, flexShrink: 0,
+        height: "100vh", width: rail ? 68 : 240, flexShrink: 0,
         background: "var(--bg-card)", borderRight: "1px solid var(--border)",
         display: "flex", flexDirection: "column", padding: "20px 12px",
         zIndex: 40, overflowY: "auto",
@@ -157,10 +161,12 @@ export default function AppShell() {
             <NavLink
               key={item.key}
               to={item.to}
+              title={item.label}
+              aria-label={item.label}
               className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}
             >
               <NavIcon path={ICONS[item.icon]} />
-              {item.label}
+              <span className="app-nav-label">{item.label}</span>
               {(item.key === "improve-resume" || item.key === "tailor-resume" ||
                 item.key === "cover-letter" || item.key === "applications") && !isPro && (
                 <span style={{
@@ -255,7 +261,7 @@ export default function AppShell() {
           </div>
         </header>
 
-        <main style={{ flex: 1, padding: isWide ? "24px" : "14px 12px", overflowY: "auto", minWidth: 0 }}>
+        <main className={isBuilder ? "is-builder" : undefined} style={{ flex: 1, padding: isWide ? "24px" : "14px 12px", overflowY: "auto", minWidth: 0 }}>
           <Outlet />
         </main>
       </div>

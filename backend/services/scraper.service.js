@@ -101,10 +101,32 @@ export function dedupeJobs(jobs = []) {
 
 function mapTimeFilterToJSearch(timeFilter = "") {
   const value = String(timeFilter).toLowerCase();
-  if (value.includes("3") || value.includes("5") || value.includes("week")) return "week";
-  if (value.includes("24") || value.includes("day")) return "today";
+  if (value.includes("24") || value.includes("today")) return "today";
+  if (/\b3\s*d/.test(value)) return "3days";
+  if (value.includes("5") || value.includes("week")) return "week";
   if (value.includes("month")) return "month";
   return "all";
+}
+
+/*
+ * JSearch is sold in two places with different addresses, headers and response shapes.
+ * An OpenWeb Ninja key is used when present, otherwise a RapidAPI key.
+ */
+function jsearchProvider() {
+  if (env.openWebNinjaApiKey) {
+    return {
+      url: "https://api.openwebninja.com/jsearch/search-v2",
+      headers: { "x-api-key": env.openWebNinjaApiKey }
+    };
+  }
+  if (env.rapidApiKey) {
+    return {
+      url: `https://${env.jsearchHost}/search`,
+      headers: { "x-rapidapi-key": env.rapidApiKey, "x-rapidapi-host": env.jsearchHost },
+      page: "1"
+    };
+  }
+  return null;
 }
 
 function buildJSearchQuery(role = "", location = "") {
@@ -113,30 +135,28 @@ function buildJSearchQuery(role = "", location = "") {
   return locationText ? `${roleText} jobs in ${locationText}` : `${roleText} jobs`;
 }
 
-export async function fetchJobsFromJSearch({ role = "", location = "", timeFilter = "Last 5 Days", country = "us" } = {}) {
-  if (!env.rapidApiKey) {
+export async function fetchJobsFromJSearch({ role = "", location = "", timeFilter = "Last 5 Days", country = env.jsearchCountry } = {}) {
+  const provider = jsearchProvider();
+  if (!provider) {
     return {
       jobs: [],
       skipped: true,
-      reason: "RAPIDAPI_KEY is not configured"
+      reason: "OPENWEBNINJA_API_KEY or RAPIDAPI_KEY is not configured"
     };
   }
 
   const params = new URLSearchParams({
     query: buildJSearchQuery(role, location),
-    page: "1",
+    ...(provider.page ? { page: provider.page } : {}),
     num_pages: String(env.jsearchNumPages),
     country: String(country || "us").toLowerCase(),
     date_posted: mapTimeFilterToJSearch(timeFilter)
   });
 
-  const response = await fetch(`https://${env.jsearchHost}/search?${params.toString()}`, {
+  const response = await fetch(`${provider.url}?${params.toString()}`, {
     method: "GET",
-    headers: {
-      "x-rapidapi-key": env.rapidApiKey,
-      "x-rapidapi-host": env.jsearchHost,
-      "Content-Type": "application/json"
-    }
+    headers: provider.headers,
+    signal: AbortSignal.timeout(30000)
   });
 
   const payload = await response.json().catch(() => ({}));
@@ -146,8 +166,9 @@ export async function fetchJobsFromJSearch({ role = "", location = "", timeFilte
     throw new Error(message);
   }
 
-  const jobs = Array.isArray(payload?.data)
-    ? payload.data.map(normalizeJSearchJob).filter((job) => job.title)
+  const rows = Array.isArray(payload?.data) ? payload.data : payload?.data?.jobs;
+  const jobs = Array.isArray(rows)
+    ? rows.map(normalizeJSearchJob).filter((job) => job.title)
     : [];
 
   return {
