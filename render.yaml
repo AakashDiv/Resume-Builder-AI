@@ -38,6 +38,15 @@ services:
         sync: false
       - key: JSEARCH_COUNTRY
         value: in
+      - key: JOB_CACHE_DAYS
+        value: "30"
+      - key: JOB_SEARCHES_PER_DAY_FREE
+        value: "3"
+      - key: JOB_SEARCHES_PER_DAY_PRO
+        value: "10"
+      # Accounts (comma separated) that may switch Pro on and off without paying
+      - key: PLAN_TEST_EMAILS
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

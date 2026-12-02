@@ -1,3 +1,4 @@
+import { cachedSearch } from "../services/jobSearchCache.service.js";
 import cron from "node-cron";
 import CandidateProfile from "../models/CandidateProfile.js";
 import User from "../models/User.js";
@@ -67,11 +68,12 @@ export async function runDailyJobMatcher({ force = false } = {}) {
       }
 
       try {
-        const result = await fetchJobsFromJSearch({
-          role: search.role,
-          location: search.location,
-          timeFilter: "Last 24 Hours"
-        });
+        // The daily run wants new postings, so it only reuses a copy from the last 20 hours.
+        const result = await cachedSearch(
+          { role: search.role, location: search.location, timeFilter: "Last 24 Hours" },
+          fetchJobsFromJSearch,
+          { maxAgeHours: 20 }
+        );
         const jobs = result.jobs || [];
         const savedJobs = await upsertJobsFromRows(jobs);
         const matchSummary = await runMatchCalculationForUser(user._id, { jobs: savedJobs });

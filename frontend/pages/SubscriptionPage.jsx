@@ -35,8 +35,8 @@ export default function SubscriptionPage() {
   const [searchParams] = useSearchParams();
   const [currentPlan, setCurrentPlan] = useState("free");
   const [loading, setLoading] = useState(false);
-  const [activatingTestPro, setActivatingTestPro] = useState(false);
-  const [activatingTestFree, setActivatingTestFree] = useState(false);
+  const [canSwitchPlan, setCanSwitchPlan] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [activatingTestAdmin, setActivatingTestAdmin] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -45,7 +45,10 @@ export default function SubscriptionPage() {
 
   useEffect(() => {
     fetchCurrentUser()
-      .then((data) => setCurrentPlan(data.user?.plan || "free"))
+      .then((data) => {
+        setCurrentPlan(data.user?.plan || "free");
+        setCanSwitchPlan(Boolean(data.canSwitchPlan));
+      })
       .catch(() => setCurrentPlan("free"));
   }, []);
 
@@ -67,39 +70,22 @@ export default function SubscriptionPage() {
     }
   }
 
-  async function handleActivateTestPro() {
-    if (activatingTestPro) return;
+  async function handleSwitchPlan() {
+    if (switching) return;
 
-    setActivatingTestPro(true);
+    setSwitching(true);
     setError("");
     setMessage("");
 
     try {
-      const data = await activateTestProPlan();
-      setCurrentPlan(data.user?.plan || "pro");
-      setMessage("Test Pro activated for this local account.");
+      const data = await (currentPlan === "pro" ? activateTestFreePlan() : activateTestProPlan());
+      setCurrentPlan(data.user.plan);
+      setMessage(data.message);
+      window.dispatchEvent(new Event("user-access-changed"));
     } catch (err) {
-      setError(err?.response?.data?.message || "Unable to activate Test Pro");
+      setError(err?.response?.data?.message || "Unable to change the plan");
     } finally {
-      setActivatingTestPro(false);
-    }
-  }
-
-  async function handleActivateTestFree() {
-    if (activatingTestFree) return;
-
-    setActivatingTestFree(true);
-    setError("");
-    setMessage("");
-
-    try {
-      const data = await activateTestFreePlan();
-      setCurrentPlan(data.user?.plan || "free");
-      setMessage("Test Free activated for this local account.");
-    } catch (err) {
-      setError(err?.response?.data?.message || "Unable to activate Test Free");
-    } finally {
-      setActivatingTestFree(false);
+      setSwitching(false);
     }
   }
 
@@ -151,11 +137,28 @@ export default function SubscriptionPage() {
         ) : null}
       </div>
 
+      {canSwitchPlan ? (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">Plan Testing</p>
+            <h4 className="mt-2 text-lg font-bold">Pro is {currentPlan === "pro" ? "active" : "inactive"}</h4>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Switch this account between Pro and Free without payment.</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSwitchPlan}
+            disabled={switching}
+            className={`rounded-xl px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${currentPlan === "pro" ? "border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800" : "bg-brand-600 text-white hover:bg-brand-700"}`}
+          >
+            {switching ? "Please wait..." : currentPlan === "pro" ? "Deactivate Pro" : "Activate Pro"}
+          </button>
+        </section>
+      ) : null}
+
       <div className="grid gap-4 md:grid-cols-2">
         {plans.map((plan) => {
           const isCurrent = currentPlan === plan.id;
           const isPro = plan.id === "pro";
-          const isFree = plan.id === "free";
 
           return (
             <article
@@ -184,17 +187,6 @@ export default function SubscriptionPage() {
                 ))}
               </ul>
 
-              {isFree && import.meta.env.DEV ? (
-                <button
-                  type="button"
-                  onClick={handleActivateTestFree}
-                  disabled={isCurrent || activatingTestFree}
-                  className="mt-5 w-full rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
-                >
-                  {activatingTestFree ? "Activating..." : "Activate Test Free"}
-                </button>
-              ) : null}
-
               {isPro ? (
                 <div className="mt-5 space-y-2">
                   <button
@@ -204,16 +196,6 @@ export default function SubscriptionPage() {
                   >
                     {isCurrent ? "Active" : loading ? "Redirecting..." : "Upgrade"}
                   </button>
-                  {import.meta.env.DEV ? (
-                    <button
-                      type="button"
-                      onClick={handleActivateTestPro}
-                      disabled={isCurrent || activatingTestPro}
-                      className="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
-                    >
-                      {activatingTestPro ? "Activating..." : "Activate Test Pro"}
-                    </button>
-                  ) : null}
                 </div>
               ) : null}
             </article>

@@ -2,6 +2,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import User from "../models/User.js";
 import { env } from "../config/env.js";
+import { canSwitchPlan } from "../utils/planSwitch.js";
 import {
   constructStripeEvent,
   createStripeCheckoutSession,
@@ -14,15 +15,13 @@ export const createCheckoutSession = asyncHandler(async (req, res) => {
 });
 
 async function setTestPlan(req, res, plan) {
-  if (!env.allowTestProUpgrade || env.nodeEnv === "production") {
-    throw new ApiError(403, "Test plan switching is only available in local development");
+  if (!canSwitchPlan(req.user)) {
+    throw new ApiError(403, "Plan testing is not enabled for this account");
   }
 
   const user = await User.findByIdAndUpdate(
     req.user._id,
-    {
-      plan
-    },
+    plan === "pro" ? { plan } : { plan, autoApplyEnabled: false },
     {
       new: true
     }
@@ -33,7 +32,7 @@ async function setTestPlan(req, res, plan) {
   }
 
   res.status(200).json({
-    message: `Test ${plan} plan activated for local testing`,
+    message: plan === "pro" ? "Pro plan activated for testing" : "Pro plan deactivated",
     user
   });
 }

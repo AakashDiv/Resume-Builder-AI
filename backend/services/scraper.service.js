@@ -4,6 +4,7 @@ import { spawn } from "child_process";
 import { fileURLToPath } from "url";
 import xlsx from "xlsx";
 import { env } from "../config/env.js";
+import { cachedSearch } from "./jobSearchCache.service.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -216,7 +217,7 @@ function parseExcel(filePath) {
   return xlsx.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
 }
 
-export async function executeScraper({ role = "", location = "", platforms = ["LinkedIn"], timeFilter = "Last 5 Days" }) {
+export async function executeScraper({ role = "", location = "", platforms = ["LinkedIn"], timeFilter = "Last 5 Days", userId, plan, refresh = false }) {
   let jsearchResult = {
     jobs: [],
     skipped: false,
@@ -224,8 +225,9 @@ export async function executeScraper({ role = "", location = "", platforms = ["L
   };
 
   try {
-    jsearchResult = await fetchJobsFromJSearch({ role, location, timeFilter });
+    jsearchResult = await cachedSearch({ role, location, timeFilter }, fetchJobsFromJSearch, { userId, plan, refresh });
   } catch (error) {
+    if (error.statusCode === 429) throw error; // the user's own daily limit
     jsearchResult = {
       jobs: [],
       skipped: false,
@@ -241,6 +243,7 @@ export async function executeScraper({ role = "", location = "", platforms = ["L
       stdout: "",
       stderr: "",
       source: "jsearch",
+      cache: jsearchResult.cache,
       jsearch: {
         count: jsearchResult.jobs.length,
         skipped: false,

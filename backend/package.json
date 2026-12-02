@@ -7,7 +7,7 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "set-password": "node scripts/setPassword.js",
-    "test": "node --test --test-concurrency=1 tests/jsearch.test.js tests/api.test.js",
+    "test": "node --test --test-concurrency=1 tests/jsearch.test.js tests/jobcache.test.js tests/planswitch.test.js tests/api.test.js",
     "smoke:embedding": "node scripts/smokeEmbeddingModule.js",
     "smoke:jsearch": "node scripts/smokeJSearch.js",
     "smoke:match": "node scripts/smokeMatchModule.js",

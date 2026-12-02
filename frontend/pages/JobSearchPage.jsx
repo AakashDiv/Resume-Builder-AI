@@ -270,6 +270,7 @@ export default function JobSearchPage() {
   const [jobs, setJobs]                 = useState([]);
   const [downloadPath, setDownloadPath] = useState("");
   const [searchSummary, setSearchSummary] = useState(null);
+  const [cache, setCache] = useState(null);
   const [loading, setLoading]           = useState(false);
   const [error, setError]               = useState("");
   const [success, setSuccess]           = useState(false);
@@ -313,11 +314,12 @@ export default function JobSearchPage() {
   }
 
   // ── handlers (unchanged logic) ─────────────────────────────────────────
-  async function handleSearch() {
+  async function handleSearch({ refresh = false } = {}) {
     if (!filters.platforms.length || loading) return;
     setLoading(true); setError(""); setSuccess(false); setHasSearched(true);
     try {
-      const data       = await runScraper(filters);
+      const data       = await runScraper({ ...filters, refresh });
+      setCache(data.cache || null);
       const normalized = Array.isArray(data.jobs) ? data.jobs.map(normalizeJobRow) : [];
       setJobs(normalized);
       setDownloadPath(data.downloadUrl || "");
@@ -336,7 +338,7 @@ export default function JobSearchPage() {
 
   function clearFilters() {
     setFilters(initialFilters); setJobs([]); setDownloadPath(""); setSearchSummary(null);
-    setError(""); setSuccess(false); setPage(1); setHasSearched(false);
+    setError(""); setSuccess(false); setPage(1); setHasSearched(false); setCache(null);
   }
 
   // ── render ────────────────────────────────────────────────────────────
@@ -436,7 +438,7 @@ export default function JobSearchPage() {
 
           {/* CTA buttons */}
           <button
-            onClick={handleSearch}
+            onClick={() => handleSearch()}
             disabled={loading || !filters.platforms.length}
             style={{
               width: "100%", padding: "12px", borderRadius: 11, fontSize: 14,
@@ -538,6 +540,21 @@ export default function JobSearchPage() {
 
           {/* Summary stats after successful search */}
           {success && <SummaryStats summary={searchSummary} count={jobs.length} />}
+
+          {success && cache ? (
+            <div role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 12, padding: "11px 16px", fontSize: 13, color: "var(--t2)" }}>
+              <span>
+                {cache.hit
+                  ? `Saved result from ${new Date(cache.fetchedAt).toLocaleString()}. No search credit used. Older jobs may have closed.`
+                  : `Fresh result.${cache.remaining !== undefined ? ` ${cache.remaining} new searches left today.` : ""}`}
+              </span>
+              {cache.hit ? (
+                <button type="button" onClick={() => handleSearch({ refresh: true })} disabled={loading} style={{ padding: "7px 14px", borderRadius: 9, border: "1px solid #2563eb", background: "#2563eb", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                  Get fresh results
+                </button>
+              ) : null}
+            </div>
+          ) : null}
 
           {/* Results body */}
           <div style={{

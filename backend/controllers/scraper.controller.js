@@ -10,7 +10,8 @@ export const runScraper = asyncHandler(async (req, res) => {
     throw new ApiError(400, errors.array()[0].msg);
   }
 
-  const data = await executeScraper(req.body || {});
+  const body = req.body || {};
+  const data = await executeScraper({ ...body, refresh: body.refresh === true, userId: req.user._id, plan: req.user.plan });
   const savedJobs = await upsertJobsFromRows(data.jobs || []);
 
   let matchSummary = {
@@ -37,6 +38,7 @@ export const runScraper = asyncHandler(async (req, res) => {
     downloadUrl: data.outputFileName ? `/downloads/${data.outputFileName}` : "",
     stdout: data.stdout,
     source: data.source,
+    cache: data.cache,
     jsearch: data.jsearch,
     fallback: data.fallback,
     savedJobsCount: savedJobs.length,
