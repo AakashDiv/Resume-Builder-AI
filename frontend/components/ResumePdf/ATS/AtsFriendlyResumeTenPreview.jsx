@@ -16,8 +16,8 @@ const BLUE = "#1557e6";
 const INK = "#171717";
 const MUTED = "#5d5d5d";
 const FONT = "Arial, Helvetica, sans-serif";
-const FIRST_PAGE_UNITS = 124;
-const NEXT_PAGE_UNITS = 124;
+const FIRST_PAGE_UNITS = Infinity;
+const NEXT_PAGE_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -87,8 +87,8 @@ function paginate(blocks) {
 }
 
 function Header({ data }) {
-  const fullName = clean(data?.header?.fullName) || "Muhammad Jaseem TK";
-  const headline = clean(data?.header?.headline) || "Professional Title";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
+  const headline = clean(data?.header?.headline) || "";
   const contacts = [
     clean(data?.header?.phone),
     clean(data?.header?.email),

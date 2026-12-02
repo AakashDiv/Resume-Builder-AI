@@ -120,7 +120,7 @@ function ExperienceSection({ experiences }) {
         const date = buildDate(exp.startDate, exp.endDate, exp.currentlyWorking);
         return (
           <article key={`ats-exp-${index}`} style={{ breakInside: "avoid" }}>
-            <EntryTitle>{clean(exp.jobTitle) || "Position"}</EntryTitle>
+            <EntryTitle>{clean(exp.jobTitle) || ""}</EntryTitle>
             <MetaRow left={company} right={date} />
             {hasHtmlMarkup(exp.bullets) ? <RichText value={exp.bullets} /> : <BulletList text={exp.bullets} />}
           </article>
@@ -232,8 +232,8 @@ export default function AtsFriendlyResumeOnePreview({ data }) {
     <div
       data-resume-page="true"
       style={{
-        width: "216mm",
-        minHeight: "279.4mm",
+        width: "210mm",
+        minHeight: "297mm",
         background: "#ffffff",
         color: INK,
         fontFamily: "Georgia, 'Times New Roman', serif",

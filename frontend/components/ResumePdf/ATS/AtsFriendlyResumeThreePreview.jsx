@@ -97,7 +97,7 @@ function Experience({ experiences }) {
         const date = buildDate(exp.startDate, exp.endDate, exp.currentlyWorking);
         return (
           <article key={`ats3-exp-${index}`} style={{ breakInside: "avoid" }}>
-            <RowHeader left={title || "Position"} right={date} />
+            <RowHeader left={title || ""} right={date} />
             {hasHtmlMarkup(exp.bullets) ? <RichText value={exp.bullets} /> : <BulletList value={exp.bullets} />}
           </article>
         );
@@ -171,7 +171,7 @@ function AdditionalInfo({ skills, languages, certs, customItems }) {
 }
 
 export default function AtsFriendlyResumeThreePreview({ data }) {
-  const fullName = clean(data?.header?.fullName) || "Jacqueline Thompson";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
   const phone = clean(data?.header?.phone);
   const email = clean(data?.header?.email);
   const location = clean(data?.header?.location);

@@ -100,7 +100,7 @@ function InlineTitle({ primary, secondary }) {
 
 function RowMeta({ right }) {
   if (!hasText(right)) return null;
-  return <p style={{ margin: 0, color: MUTED, fontSize: "11.5px", lineHeight: 1.22, textAlign: "right", whiteSpace: "nowrap" }}>{right}</p>;
+  return <p style={{ margin: 0, color: MUTED, fontSize: "11.5px", lineHeight: 1.22, textAlign: "right", marginLeft: "auto", maxWidth: "100%", overflowWrap: "anywhere" }}>{right}</p>;
 }
 
 function Experience({ experiences }) {
@@ -114,7 +114,7 @@ function Experience({ experiences }) {
         return (
           <article key={`ats4-exp-${index}`} style={{ breakInside: "avoid" }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "18px", alignItems: "baseline", marginBottom: "6px" }}>
-              <InlineTitle primary={clean(exp.employer) || "Company"} secondary={clean(exp.jobTitle) || "Position"} />
+              <InlineTitle primary={clean(exp.employer) || ""} secondary={clean(exp.jobTitle) || ""} />
               <RowMeta right={right} />
             </div>
             {hasHtmlMarkup(exp.bullets) ? <RichText value={exp.bullets} /> : <BulletList items={splitBullets(exp.bullets)} />}
@@ -136,7 +136,7 @@ function Education({ education }) {
         return (
           <article key={`ats4-edu-${index}`} style={{ breakInside: "avoid" }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "18px", alignItems: "baseline" }}>
-              <InlineTitle primary={clean(edu.institution) || "Institution"} secondary={degree} />
+              <InlineTitle primary={clean(edu.institution) || ""} secondary={degree} />
               <RowMeta right={right} />
             </div>
             {hasText(edu.details) ? <div style={{ marginTop: "5px" }}><RichText value={edu.details} /></div> : null}
@@ -211,8 +211,8 @@ function SimpleList({ items }) {
 }
 
 export default function AtsFriendlyResumeFourPreview({ data }) {
-  const fullName = clean(data?.header?.fullName) || "Sasha Lee";
-  const headline = clean(data?.header?.headline) || "Professional Title";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
+  const headline = clean(data?.header?.headline) || "";
   const phone = clean(data?.header?.phone);
   const email = clean(data?.header?.email);
   const location = clean(data?.header?.location);
@@ -250,8 +250,8 @@ export default function AtsFriendlyResumeFourPreview({ data }) {
       }}
     >
       <header>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "18px", alignItems: "baseline" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: "12px", minWidth: 0 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "6px 18px", alignItems: "baseline" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "4px 12px", minWidth: 0 }}>
             <h1 style={{ margin: 0, color: INK, fontSize: "25px", fontWeight: 800, lineHeight: 1.05, letterSpacing: 0 }}>
               {fullName}
             </h1>

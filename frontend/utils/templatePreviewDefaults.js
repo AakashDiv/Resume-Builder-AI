@@ -127,7 +127,7 @@ export function getTemplatePreviewDesignSettings(template) {
     primaryTextColor,
     mutedTextColor,
     inverseTextColor: "#ffffff",
-    fontStyle: "inter",
+    fontStyle: "default",
     fontSize: 11,
     headingSize: 34,
     sectionSpacing: 18,

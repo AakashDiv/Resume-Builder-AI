@@ -111,7 +111,7 @@ function Education({ items }) {
         return (
           <article key={`ats5-edu-${index}`} style={{ breakInside: "avoid" }}>
             <Row
-              left={clean(edu.institution) || "Institution"}
+              left={clean(edu.institution) || ""}
               center={score}
               right={dates(edu.startDate, edu.endDate, edu.currentlyStudying)}
               subLeft={degree}
@@ -131,7 +131,7 @@ function Experience({ items }) {
       {items.map((exp, index) => (
         <article key={`ats5-exp-${index}`} style={{ breakInside: "avoid" }}>
           <Row
-            left={[clean(exp.jobTitle) || "Position", clean(exp.employer)].filter(Boolean).join(" - ")}
+            left={[clean(exp.jobTitle) || "", clean(exp.employer)].filter(Boolean).join(" - ")}
             right={dates(exp.startDate, exp.endDate, exp.currentlyWorking)}
           />
           <RichOrBullets value={exp.bullets} />
@@ -211,7 +211,7 @@ function Skills({ skills, languages, certs, socials }) {
 }
 
 export default function AtsFriendlyResumeFivePreview({ data }) {
-  const fullName = clean(data?.header?.fullName) || "Monil Mehta";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
   const phone = clean(data?.header?.phone);
   const email = clean(data?.header?.email);
   const location = clean(data?.header?.location);

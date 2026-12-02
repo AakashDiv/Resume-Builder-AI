@@ -13,6 +13,7 @@ import {
   splitBullets,
   splitByCommaOrLine
 } from "../common/previewUtils.js";
+import ResumePhoto from "../common/ResumePhoto.jsx";
 
 const DARK = "#333c4c";
 const SIDE = "#e4ebf3";
@@ -20,7 +21,6 @@ const INK = "#333c4c";
 const MUTED = "#737373";
 const WHITE = "#ffffff";
 const FONT = "Montserrat, Arial, sans-serif";
-const DEFAULT_PHOTO = "/resume-assets/modern-professional-3-photo.png";
 const ACCENT_COLOR = "var(--resume-accent, #333c4c)";
 const HEADER_BG = "var(--resume-header-bg, #333c4c)";
 const SIDEBAR_BG = "var(--resume-sidebar-bg, #e4ebf3)";
@@ -28,8 +28,8 @@ const MAIN_BG = "var(--resume-main-bg, #ffffff)";
 const PRIMARY_TEXT = "var(--resume-primary-text, #333c4c)";
 const MUTED_TEXT = "var(--resume-muted-text, #737373)";
 const INVERSE_TEXT = "var(--resume-inverse-text, #ffffff)";
-const FIRST_PAGE_UNITS = 112;
-const NEXT_PAGE_UNITS = 144;
+const FIRST_PAGE_UNITS = Infinity;
+const NEXT_PAGE_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -98,15 +98,17 @@ function paginate(blocks) {
 }
 
 function Header({ data }) {
-  const photo = String(data?.header?.photo || "").trim() || DEFAULT_PHOTO;
+  const photo = String(data?.header?.photo || "").trim() || "";
   return (
     <>
-      <img src={photo} alt="" style={{ position: "absolute", left: "15mm", top: "7mm", width: "48mm", height: "48mm", borderRadius: "50%", objectFit: "cover", objectPosition: "center top", zIndex: 2 }} />
+      <ResumePhoto src={photo} name={data?.header?.fullName} style={{ position: "absolute", left: "15mm", top: "7mm", width: "48mm", height: "48mm", borderRadius: "50%", objectFit: "cover", objectPosition: "center top", zIndex: 2 }} />
       <header style={{ position: "absolute", left: "80mm", top: 0, width: "125mm", height: "60mm", background: HEADER_BG, color: INVERSE_TEXT, display: "grid", placeItems: "center", boxSizing: "border-box" }}>
-        <div style={{ width: "103mm", height: "32mm", border: "2px solid currentColor", display: "grid", placeItems: "center", boxSizing: "border-box", position: "relative" }}>
+        <div style={{ width: "103mm", height: "32mm", border: "2px solid currentColor", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "8px", boxSizing: "border-box", position: "relative" }}>
           <h1 style={{ margin: 0, fontSize: "28px", lineHeight: 1, fontWeight: 700, letterSpacing: "8px", textAlign: "center", textTransform: "uppercase" }}>{clean(data?.header?.fullName) || "Your Name"}</h1>
           {hasText(data?.header?.headline) ? (
-            <p style={{ position: "absolute", bottom: "-12px", left: "18mm", right: "18mm", margin: 0, background: HEADER_BG, fontSize: "13px", lineHeight: 1, fontWeight: 400, letterSpacing: "6px", textAlign: "center", textTransform: "uppercase" }}>{clean(data.header.headline)}</p>
+            <p style={clean(data.header.headline).length <= 28
+              ? { position: "absolute", bottom: "-12px", left: "18mm", right: "18mm", margin: 0, background: HEADER_BG, fontSize: "13px", lineHeight: 1, fontWeight: 400, letterSpacing: "6px", textAlign: "center", textTransform: "uppercase" }
+              : { margin: "0 4mm", fontSize: "11px", lineHeight: 1.35, letterSpacing: "2px", textAlign: "center", textTransform: "uppercase" }}>{clean(data.header.headline)}</p>
           ) : null}
         </div>
       </header>
@@ -117,7 +119,7 @@ function Header({ data }) {
 function SideTitle({ title }) {
   return (
     <div style={{ marginBottom: "11px" }}>
-      <h2 style={{ margin: 0, color: PRIMARY_TEXT, fontSize: "15px", lineHeight: 1, fontWeight: 800, letterSpacing: "7px", textTransform: "uppercase" }}>{title}</h2>
+      <h2 style={{ margin: 0, color: PRIMARY_TEXT, fontSize: "15px", lineHeight: 1, fontWeight: 800, letterSpacing: "5px", textTransform: "uppercase" }}>{title}</h2>
       <div style={{ height: "1.2px", background: PRIMARY_TEXT, marginTop: "9px" }} />
     </div>
   );
@@ -128,7 +130,7 @@ function ContactRow({ icon, text }) {
   return (
     <p style={{ margin: "0 0 12px", display: "grid", gridTemplateColumns: "15px 1fr", gap: "8px", alignItems: "center", color: MUTED_TEXT, fontSize: "11.5px", lineHeight: 1.25 }}>
       <span style={{ color: PRIMARY_TEXT }}>{icon}</span>
-      <span>{clean(text)}</span>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{clean(text)}</span>
     </p>
   );
 }
@@ -304,7 +306,7 @@ function Page({ data, blocks, pageIndex }) {
         width: "210mm",
         minHeight: "297mm",
         overflow: "hidden",
-        background: `linear-gradient(to right, ${MAIN_BG} 0, ${MAIN_BG} 8mm, ${SIDEBAR_BG} 8mm, ${SIDEBAR_BG} 72mm, ${MAIN_BG} 72mm, ${MAIN_BG} 100%)`,
+        background: `linear-gradient(to right, ${MAIN_BG} 0, ${MAIN_BG} 3.81%, ${SIDEBAR_BG} 3.81%, ${SIDEBAR_BG} 34.29%, ${MAIN_BG} 34.29%, ${MAIN_BG} 100%)`,
         color: PRIMARY_TEXT,
         fontFamily: FONT,
         boxSizing: "border-box",
@@ -333,7 +335,7 @@ export default function ModernProfessionalThreePreview({
   const experience = getMeaningfulExperience(data?.experience);
   const projects = (getSectionByTitle(data?.additional, "Projects")?.items || []).filter(hasText).map(parseProject);
   const references = parseReferenceItems(data?.additional);
-  const excluded = new Set(["projects", "references", "certifications & licenses", "languages"]);
+  const excluded = new Set(["projects", "references", "languages"]);
   const customSections = getAdditionalSections(data?.additional).filter((section) => {
     const title = clean(section?.title).toLowerCase();
     return title && !excluded.has(title) && Array.isArray(section?.items) && section.items.some(hasText);

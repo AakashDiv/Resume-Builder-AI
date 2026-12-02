@@ -14,6 +14,7 @@ import {
   splitByCommaOrLine,
   splitDisplayName
 } from "../common/previewUtils.js";
+import ResumePhoto from "../common/ResumePhoto.jsx";
 
 const NAVY = "#173b5a";
 const DARK_NAVY = "#2f4359";
@@ -30,9 +31,8 @@ const MAIN_BG = "var(--resume-main-bg, #ffffff)";
 const PRIMARY_TEXT = "var(--resume-primary-text, #20272b)";
 const MUTED_TEXT = "var(--resume-muted-text, #555555)";
 const INVERSE_TEXT = "var(--resume-inverse-text, #ffffff)";
-const DEFAULT_PHOTO = "/resume-assets/modern-professional-2-photo.png";
-const FIRST_PAGE_UNITS = 112;
-const NEXT_PAGE_UNITS = 146;
+const FIRST_PAGE_UNITS = Infinity;
+const NEXT_PAGE_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -118,10 +118,10 @@ function Decorations({ firstPage }) {
 
 function Header({ data }) {
   const name = splitDisplayName(data?.header?.fullName || "Your Name");
-  const photo = String(data?.header?.photo || "").trim() || DEFAULT_PHOTO;
+  const photo = String(data?.header?.photo || "").trim() || "";
   return (
     <>
-      <img src={photo} alt="" style={{ position: "absolute", left: "16mm", top: "21mm", width: "44mm", height: "44mm", borderRadius: "50%", objectFit: "cover", objectPosition: "center top", border: "4px solid #ffffff", zIndex: 2 }} />
+      <ResumePhoto src={photo} name={data?.header?.fullName} style={{ position: "absolute", left: "16mm", top: "21mm", width: "44mm", height: "44mm", borderRadius: "50%", objectFit: "cover", objectPosition: "center top", border: "4px solid #ffffff", zIndex: 2 }} />
       <header style={{ position: "relative", zIndex: 1, marginLeft: "74mm", paddingTop: "37mm", height: "77mm" }}>
         <h1 style={{ margin: 0, color: MUTED_TEXT, fontSize: "30px", lineHeight: 1.1, fontWeight: 800, letterSpacing: "0.5px", textTransform: "uppercase" }}>
           <span>{name.primary || "Your"}</span>
@@ -146,9 +146,9 @@ function SideTitle({ title }) {
 function ContactRow({ icon, text }) {
   if (!hasText(text)) return null;
   return (
-    <p style={{ margin: "0 0 12px", display: "grid", gridTemplateColumns: "15px 1fr", gap: "8px", alignItems: "center", color: PRIMARY_TEXT, fontSize: "12px", lineHeight: 1.2 }}>
+    <p style={{ margin: "0 0 12px", display: "grid", gridTemplateColumns: "15px minmax(0, 1fr)", gap: "8px", alignItems: "center", color: PRIMARY_TEXT, fontSize: "12px", lineHeight: 1.2 }}>
       <span style={{ color: PRIMARY_TEXT, fontSize: "12px" }}>{icon}</span>
-      <span>{clean(text)}</span>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{clean(text)}</span>
     </p>
   );
 }
@@ -344,7 +344,7 @@ export default function ModernProfessionalTwoPreview({
   const experience = getMeaningfulExperience(data?.experience);
   const projects = (getSectionByTitle(data?.additional, "Projects")?.items || []).filter(hasText).map(parseProject);
   const references = parseReferenceItems(data?.additional);
-  const excluded = new Set(["projects", "references", "certifications & licenses", "languages"]);
+  const excluded = new Set(["projects", "references", "languages"]);
   const customSections = getAdditionalSections(data?.additional).filter((section) => {
     const title = clean(section?.title).toLowerCase();
     return title && !excluded.has(title) && Array.isArray(section?.items) && section.items.some(hasText);

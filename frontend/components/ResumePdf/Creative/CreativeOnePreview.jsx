@@ -17,8 +17,8 @@ const DARK = "#626465";
 const TEXT = "#66676a";
 const ORANGE = "#ff9f18";
 const FONT = "Poppins, Arial, sans-serif";
-const FIRST_MAIN_UNITS = 88;
-const NEXT_MAIN_UNITS = 112;
+const FIRST_MAIN_UNITS = Infinity;
+const NEXT_MAIN_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -97,9 +97,9 @@ function SidebarTitle({ title }) {
 function ContactRow({ icon, text }) {
   if (!hasText(text)) return null;
   return (
-    <p style={{ margin: "0 0 10px", color: "#ffffff", fontSize: "10px", lineHeight: 1.25, display: "grid", gridTemplateColumns: "18px 1fr", gap: "9px", alignItems: "center" }}>
+    <p style={{ margin: "0 0 10px", color: "#ffffff", fontSize: "10px", lineHeight: 1.25, display: "grid", gridTemplateColumns: "18px minmax(0, 1fr)", gap: "9px", alignItems: "center" }}>
       <span style={{ fontSize: "14px" }}>{icon}</span>
-      <span>{text}</span>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{text}</span>
     </p>
   );
 }

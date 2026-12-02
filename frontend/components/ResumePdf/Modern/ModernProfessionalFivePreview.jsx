@@ -15,6 +15,7 @@ import {
   splitByCommaOrLine,
   splitDisplayName
 } from "../common/previewUtils.js";
+import ResumePhoto from "../common/ResumePhoto.jsx";
 
 const CHARCOAL = "#505050";
 const INK = "#535353";
@@ -22,11 +23,10 @@ const MUTED = "#5f5f5f";
 const WHITE = "#ffffff";
 const RULE = "#595959";
 const FONT = "Montserrat, Avenir Next, Arial, sans-serif";
-const DEFAULT_PHOTO = "/resume-assets/modern-professional-4-photo.png";
-const FIRST_MAIN_UNITS = 112;
-const NEXT_MAIN_UNITS = 146;
-const FIRST_SIDE_UNITS = 116;
-const NEXT_SIDE_UNITS = 150;
+const FIRST_MAIN_UNITS = Infinity;
+const NEXT_MAIN_UNITS = Infinity;
+const FIRST_SIDE_UNITS = Infinity;
+const NEXT_SIDE_UNITS = Infinity;
 const HEADER_BG = "var(--resume-header-bg, #505050)";
 const MAIN_BG = "var(--resume-main-bg, #ffffff)";
 const PRIMARY_TEXT = "var(--resume-primary-text, #535353)";
@@ -129,15 +129,15 @@ function SectionTitle({ title }) {
 
 function Header({ data }) {
   const name = splitDisplayName(data?.header?.fullName || "Your Name");
-  const photo = String(data?.header?.photo || "").trim() || DEFAULT_PHOTO;
+  const photo = String(data?.header?.photo || "").trim() || "";
 
   return (
-    <header style={{ height: "46.5mm", background: HEADER_BG, display: "grid", gridTemplateColumns: "80mm 1fr", alignItems: "center", padding: "0 18mm", boxSizing: "border-box" }}>
-      <img src={photo} alt="" style={{ width: "41mm", height: "41mm", borderRadius: "50%", objectFit: "cover", objectPosition: "center top", display: "block", marginLeft: "1mm" }} />
+    <header style={{ minHeight: "46.5mm", background: HEADER_BG, display: "grid", gridTemplateColumns: "80mm 1fr", alignItems: "center", padding: "4mm 18mm", boxSizing: "border-box" }}>
+      <ResumePhoto src={photo} name={data?.header?.fullName} style={{ width: "41mm", height: "41mm", borderRadius: "50%", objectFit: "cover", objectPosition: "center top", display: "block", marginLeft: "1mm" }} />
       <div style={{ paddingTop: "1mm" }}>
         <h1 style={{ margin: 0, color: INVERSE_TEXT, fontSize: "41px", lineHeight: 1.04, fontWeight: 400, letterSpacing: "0" }}>
           <span style={{ display: "block" }}>{name.primary || "Your"}</span>
-          <span style={{ display: "block" }}>{name.secondary || "Name"}</span>
+          <span style={{ display: "block" }}>{name.secondary || (name.primary ? "" : "Name")}</span>
         </h1>
         {hasText(data?.header?.headline) ? <p style={{ margin: "8px 0 0", color: INVERSE_TEXT, fontSize: "17px", lineHeight: 1.1, fontWeight: 400, letterSpacing: "3.2px" }}>{clean(data.header.headline)}</p> : null}
       </div>
@@ -148,9 +148,9 @@ function Header({ data }) {
 function ContactRow({ icon, text }) {
   if (!hasText(text)) return null;
   return (
-    <p style={{ margin: "0 0 9px", color: MUTED_TEXT, fontSize: "11.5px", lineHeight: 1.28, display: "grid", gridTemplateColumns: "23px 1fr", gap: "7px", alignItems: "center" }}>
+    <p style={{ margin: "0 0 9px", color: MUTED_TEXT, fontSize: "11.5px", lineHeight: 1.28, display: "grid", gridTemplateColumns: "23px minmax(0, 1fr)", gap: "7px", alignItems: "center" }}>
       <span style={{ color: PRIMARY_TEXT, fontSize: "15px", lineHeight: 1, display: "grid", placeItems: "center" }}>{icon}</span>
-      <span>{clean(text)}</span>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{clean(text)}</span>
     </p>
   );
 }
@@ -239,9 +239,9 @@ function ReferenceBlock({ item }) {
   );
 }
 
-function SideBlock({ block }) {
+function SideBlock({ block, index }) {
   return (
-    <section style={{ marginTop: block.showTitle ? "0" : "9px", marginBottom: block.showTitle ? "26px" : "0", breakInside: "avoid" }}>
+    <section style={{ marginTop: block.showTitle ? (index ? "24px" : "0") : "0", breakInside: "avoid" }}>
       {block.showTitle ? <SectionTitle title={block.section} /> : null}
       {block.kind === "contact" ? <ContactRow icon={block.item.icon} text={block.item.text} /> : null}
       {block.kind === "skill" || block.kind === "language" ? <p style={{ margin: "0 0 14px", color: MUTED_TEXT, fontSize: "13px", lineHeight: 1.2 }}>{"\u2022"}<span style={{ marginLeft: "9px" }}>{clean(block.item.text)}</span></p> : null}
@@ -255,7 +255,7 @@ function MainBlock({ block, blocks, index }) {
   const next = blocks[index + 1];
   const isLastInGroup = !next || next.section !== block.section || next.kind !== block.kind;
   return (
-    <section style={{ marginTop: block.showTitle ? "0" : "13px", marginBottom: block.showTitle ? "27px" : "0", breakInside: "avoid" }}>
+    <section style={{ marginTop: block.showTitle ? (index ? "24px" : "0") : "13px", breakInside: "avoid" }}>
       {block.showTitle ? <SectionTitle title={block.section} /> : null}
       {block.kind === "summary" ? <Paragraphs value={block.item.text} /> : null}
       {block.kind === "education" ? <EducationEntry item={block.item} isLast={isLastInGroup} /> : null}
@@ -312,10 +312,10 @@ function buildMainBlocks({ data, education, experience, projects, customSections
 
 function Page({ data, mainBlocks, sideBlocks, pageIndex }) {
   return (
-    <div data-resume-page="true" style={{ width: "210mm", minHeight: "297mm", height: "297mm", overflow: "hidden", background: MAIN_BG, color: PRIMARY_TEXT, fontFamily: FONT, boxSizing: "border-box", pageBreakAfter: "always" }}>
+    <div data-resume-page="true" style={{ width: "210mm", minHeight: "297mm", overflow: "hidden", background: MAIN_BG, color: PRIMARY_TEXT, fontFamily: FONT, boxSizing: "border-box", pageBreakAfter: "always" }}>
       {pageIndex === 0 ? <Header data={data} /> : null}
-      <div style={{ display: "grid", gridTemplateColumns: "63mm 1fr", columnGap: "13mm", padding: pageIndex === 0 ? "16mm 13mm 13mm" : "16mm 13mm 13mm", boxSizing: "border-box", height: pageIndex === 0 ? "250.5mm" : "297mm" }}>
-        <aside>{sideBlocks.map((block, index) => <SideBlock key={`side-${pageIndex}-${block.section}-${block.kind}-${index}`} block={block} />)}</aside>
+      <div style={{ display: "grid", gridTemplateColumns: "63mm 1fr", columnGap: "13mm", padding: pageIndex === 0 ? "16mm 13mm 13mm" : "16mm 13mm 13mm", boxSizing: "border-box" }}>
+        <aside>{sideBlocks.map((block, index) => <SideBlock index={index} key={`side-${pageIndex}-${block.section}-${block.kind}-${index}`} block={block} />)}</aside>
         <main>{mainBlocks.map((block, index) => <MainBlock key={`main-${pageIndex}-${block.section}-${block.kind}-${index}`} block={block} blocks={mainBlocks} index={index} />)}</main>
       </div>
     </div>
@@ -336,7 +336,7 @@ export default function ModernProfessionalFivePreview({
   const experience = getMeaningfulExperience(data?.experience);
   const projects = (getSectionByTitle(data?.additional, "Projects")?.items || []).filter(hasText).map(parseProject);
   const references = parseReferenceItems(data?.additional);
-  const excluded = new Set(["projects", "references", "certifications & licenses", "languages"]);
+  const excluded = new Set(["projects", "references", "languages"]);
   const customSections = getAdditionalSections(data?.additional)
     .filter((section) => {
       const title = clean(section?.title).toLowerCase();

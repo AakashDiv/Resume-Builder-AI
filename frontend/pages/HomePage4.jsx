@@ -10,6 +10,7 @@ import {
   AnimatePresence, motion,
   useInView, useMotionValue, useReducedMotion, useSpring, useTransform,
 } from "framer-motion";
+import JourneySection from "../components/home/JourneySection.jsx";
 import TemplateThumbnail from "../components/TemplateThumbnail.jsx";
 import { resumeTemplates } from "../data/resumeTemplates.js";
 import { fetchBlogs } from "../services/blogApi.js";
@@ -845,6 +846,9 @@ export default function HomePage4() {
           </div>
         </div>
       </section>
+
+      {/* ══ FIND · PREP · APPLY · TRACK ═══════════════════════════════════════ */}
+      <JourneySection />
 
       {/* ══ HOW IT WORKS ══════════════════════════════════════════════════════ */}
       <section className="h4-section h4-steps-bg">

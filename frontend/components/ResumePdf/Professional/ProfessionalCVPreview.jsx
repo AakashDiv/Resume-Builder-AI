@@ -89,6 +89,17 @@ function ContactRow({ icon, text }) {
   );
 }
 
+function formatProject(item) {
+  const [name = "", type = "", year = "", description = ""] = String(item).split("|").map((part) => part.trim());
+  return (
+    <>
+      <strong>{name}</strong>
+      {[type, year].filter(Boolean).length ? <span> ({[type, year].filter(Boolean).join(", ")})</span> : null}
+      {description ? <div>{description}</div> : null}
+    </>
+  );
+}
+
 export default function ProfessionalCVPreview({
   data,
   sidebarBgColor = "#2d2d2d",
@@ -478,7 +489,7 @@ export default function ProfessionalCVPreview({
                         lineHeight: 1.2
                       }}
                     >
-                      {exp.employer || "Company"}
+                      {exp.employer || ""}
                     </p>
                     {date ? (
                       <p
@@ -554,7 +565,7 @@ export default function ProfessionalCVPreview({
             >
               {projectItems.map((item, i) => (
                 <li key={i} style={{ fontSize: "12.5px", lineHeight: 1.55, color: primaryTextColor }}>
-                  {item}
+                  {formatProject(item)}
                 </li>
               ))}
             </ul>

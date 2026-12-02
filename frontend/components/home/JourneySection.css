@@ -1,0 +1,272 @@
+/* HomePage4 — Find / Prep / Apply / Track. Prefix: h4j- */
+
+.h4j-section { background: #fbfcff; }
+.h4j-section .h4-sec-hd { margin-bottom: 34px; }
+
+/* ── Stepper ── */
+.h4j-stepper { display: flex; align-items: center; gap: 14px; }
+.h4j-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border: 1px solid rgba(15,23,42,0.1);
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.h4j-tab small { font-size: 11px; opacity: 0.55; }
+.h4j-tab:hover { border-color: #0f172a; }
+.h4j-tab:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.h4j-tab.is-active { background: #0f172a; border-color: #0f172a; color: #fff; }
+.h4j-link {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: rgba(15,23,42,0.08);
+  overflow: hidden;
+}
+.h4j-link-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #1d4ed8, #7c3aed);
+  transform-origin: left center;
+}
+.h4j-desc {
+  max-width: 560px;
+  min-height: 3.4em;
+  margin: 24px 0;
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* ── Layout ── */
+.h4j-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  min-height: 560px;
+}
+.h4j-aside { display: grid; grid-template-rows: 1fr auto; gap: 16px; }
+.h4j-kicker {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Dark main card ── */
+.h4j-main {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 20px;
+  background: #07090f;
+  color: #fff;
+  box-shadow: 0 24px 60px rgba(15,23,42,0.18);
+}
+.h4j-main h3 {
+  max-width: 420px;
+  margin: 14px 0 20px;
+  color: #fff;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.h4j-console {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.03);
+}
+.h4j-log {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.h4j-log-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.h4j-log.is-hit { background: rgba(37,99,235,0.2); color: #fff; }
+.h4j-log.is-hit b { color: #60a5fa; font-size: 11px; white-space: nowrap; }
+.h4j-pulse {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #60a5fa;
+  animation: h4j-pulse 1.4s ease-out infinite;
+}
+@keyframes h4j-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(96,165,250,0.7); }
+  100% { box-shadow: 0 0 0 9px rgba(96,165,250,0); }
+}
+
+.h4j-track { padding: 8px 10px 0; }
+.h4j-track-top {
+  display: flex;
+  justify-content: space-between;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.h4j-track-line { position: relative; height: 1px; margin: 14px 0 6px; background: rgba(255,255,255,0.14); }
+.h4j-track-dot {
+  position: absolute;
+  top: -5px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+.h4j-track-dot.is-accent { background: #3b82f6; box-shadow: 0 0 14px #3b82f6; }
+
+.h4j-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: auto;
+  padding: 14px 10px 0;
+  border-top: 1px solid rgba(255,255,255,0.09);
+}
+.h4j-stats span {
+  display: block;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.h4j-stats strong { font-size: clamp(26px, 3vw, 38px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.h4j-stats strong.is-accent { color: #60a5fa; }
+
+/* Prep */
+.h4j-diff { padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+.h4j-diff.is-old { background: rgba(239,68,68,0.12); color: #fca5a5; text-decoration: line-through; }
+.h4j-diff.is-new { background: rgba(16,185,129,0.14); color: #a7f3d0; }
+
+/* Apply */
+.h4j-field > span { color: #94a3b8; font-size: 11px; font-weight: 800; }
+.h4j-field > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 5px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+}
+.h4j-field p { margin: 0; min-width: 0; overflow: hidden; color: #e2e8f0; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.h4j-field i { display: inline-flex; color: #34d399; }
+.h4j-send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 13px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+/* Track */
+.h4j-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 210px; margin-bottom: 14px; }
+.h4j-col {
+  padding: 10px 6px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  transition: border-color 300ms ease, background 300ms ease;
+}
+.h4j-col.is-on { border-color: rgba(96,165,250,0.55); background: rgba(37,99,235,0.12); }
+.h4j-col > span { display: block; color: #94a3b8; font-size: 10px; font-weight: 800; text-align: center; text-transform: uppercase; }
+.h4j-ticket { margin-top: 12px; padding: 10px 8px; border-radius: 8px; background: #fff; color: #0f172a; }
+.h4j-ticket b, .h4j-ticket small { display: block; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.h4j-ticket small { color: #64748b; }
+
+/* ── Side cards ── */
+.h4j-side {
+  padding: 22px;
+  border: 1px solid rgba(15,23,42,0.08);
+  border-radius: 20px;
+  background: #fff;
+}
+.h4j-side h4 { margin: 10px 0 14px; color: #0f172a; font-size: 16px; font-weight: 900; }
+.h4j-side-body { display: flex; flex-direction: column; gap: 8px; }
+.h4j-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(15,23,42,0.07);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.h4j-row > div { flex: 1; min-width: 0; }
+.h4j-row b { display: block; color: #0f172a; font-size: 13px; font-weight: 800; }
+.h4j-row small { display: block; color: #64748b; font-size: 11px; }
+.h4j-row em { padding: 3px 8px; border-radius: 999px; background: #e2e8f0; color: #64748b; font-size: 11px; font-style: normal; font-weight: 900; }
+.h4j-row.is-good { border-color: rgba(37,99,235,0.35); background: #eff6ff; }
+.h4j-row.is-good em { background: #dbeafe; color: #1d4ed8; }
+.h4j-row.is-out b, .h4j-row.is-out small { color: #a8b3c2; text-decoration: line-through; }
+.h4j-ico { display: inline-flex; color: #1d4ed8; font-size: 13px; }
+.h4j-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.h4j-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 12px;
+  font-weight: 800;
+}
+.h4j-textline { display: block; height: 9px; border-radius: 99px; background: #e2e8f0; }
+
+.h4j-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.h4j-foot small { color: #94a3b8; font-size: 12px; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .h4j-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .h4j-main { min-height: 500px; }
+}
+@media (max-width: 600px) {
+  .h4j-stepper { gap: 6px; }
+  .h4j-tab { padding: 9px 11px; font-size: 12px; }
+  .h4j-tab small { display: none; }
+  .h4j-link { min-width: 4px; }
+  .h4j-main { padding: 18px; }
+  .h4j-console { padding: 10px; }
+  .h4j-log > span:first-child { display: none; }
+  .h4j-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h4j-pulse { animation: none; }
+}

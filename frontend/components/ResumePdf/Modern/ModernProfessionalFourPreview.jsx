@@ -14,21 +14,21 @@ import {
   splitByCommaOrLine,
   splitDisplayName
 } from "../common/previewUtils.js";
+import ResumePhoto from "../common/ResumePhoto.jsx";
 
 const NAVY = "#173d5a";
 const INK = "#183c58";
 const MUTED = "#555555";
 const WHITE = "#ffffff";
 const FONT = "Montserrat, Arial, sans-serif";
-const DEFAULT_PHOTO = "/resume-assets/modern-professional-4-photo.png";
 const ACCENT_COLOR = "var(--resume-accent, #173d5a)";
 const SIDEBAR_BG = "var(--resume-sidebar-bg, #173d5a)";
 const MAIN_BG = "var(--resume-main-bg, #ffffff)";
 const PRIMARY_TEXT = "var(--resume-primary-text, #183c58)";
 const MUTED_TEXT = "var(--resume-muted-text, #555555)";
 const INVERSE_TEXT = "var(--resume-inverse-text, #ffffff)";
-const FIRST_UNITS = 114;
-const NEXT_UNITS = 146;
+const FIRST_UNITS = Infinity;
+const NEXT_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -101,7 +101,7 @@ function Header({ data }) {
   return (
     <header style={{ paddingTop: "27mm" }}>
       <h1 style={{ margin: 0, color: MUTED_TEXT, fontSize: "30px", lineHeight: 1.05, fontWeight: 800, textTransform: "uppercase" }}>
-        <span>{name.primary || "Your"}</span>
+        <span style={{ overflowWrap: "anywhere" }}>{name.primary || "Your"}</span>
         {name.secondary ? <span style={{ color: PRIMARY_TEXT, fontWeight: 400, marginLeft: "9px" }}>{name.secondary}</span> : null}
       </h1>
       {hasText(data?.header?.headline) ? <p style={{ margin: "9px 0 0", color: MUTED_TEXT, fontSize: "18px", lineHeight: 1.2, fontWeight: 400, textTransform: "uppercase" }}>{clean(data.header.headline)}</p> : null}
@@ -122,22 +122,22 @@ function SideTitle({ title }) {
 function ContactRow({ icon, text }) {
   if (!hasText(text)) return null;
   return (
-    <p style={{ margin: "0 0 13px", display: "grid", gridTemplateColumns: "15px 1fr", gap: "8px", alignItems: "center", color: INVERSE_TEXT, fontSize: "11.8px", lineHeight: 1.25 }}>
+    <p style={{ margin: "0 0 13px", display: "grid", gridTemplateColumns: "15px minmax(0, 1fr)", gap: "8px", alignItems: "center", color: INVERSE_TEXT, fontSize: "11.8px", lineHeight: 1.25 }}>
       <span>{icon}</span>
-      <span>{clean(text)}</span>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{clean(text)}</span>
     </p>
   );
 }
 
 function Sidebar({ data, pageIndex }) {
-  const photo = String(data?.header?.photo || "").trim() || DEFAULT_PHOTO;
+  const photo = String(data?.header?.photo || "").trim() || "";
   const education = getMeaningfulEducation(data?.education);
   const skills = splitByCommaOrLine(data?.skills?.primarySkills || "");
   const languages = (getSectionByTitle(data?.additional, "Languages")?.items || []).filter(hasText);
   const website = data?.additional?.portfolio || data?.additional?.linkedin || data?.additional?.github;
   return (
     <aside style={{ minHeight: "297mm", background: SIDEBAR_BG, padding: pageIndex === 0 ? "13mm 10mm 14mm 11mm" : "17mm 10mm 14mm 11mm", boxSizing: "border-box", color: INVERSE_TEXT }}>
-      {pageIndex === 0 ? <img src={photo} alt="" style={{ width: "47mm", height: "47mm", borderRadius: "50%", objectFit: "cover", objectPosition: "center top", border: "4px solid #ffffff", display: "block", margin: "0 auto 28mm" }} /> : null}
+      {pageIndex === 0 ? <ResumePhoto src={photo} name={data?.header?.fullName} style={{ width: "47mm", height: "47mm", borderRadius: "50%", objectFit: "cover", objectPosition: "center top", border: "4px solid #ffffff", display: "block", margin: "0 auto 28mm" }} /> : null}
       {pageIndex === 0 ? (
         <section style={{ marginBottom: "25px" }}>
           <SideTitle title="Contact" />
@@ -266,7 +266,7 @@ function buildBlocks({ summary, experience, projects, references, customSections
 
 function Page({ data, blocks, pageIndex }) {
   return (
-    <div data-resume-page="true" style={{ width: "210mm", minHeight: "297mm", overflow: "hidden", background: `linear-gradient(to right, ${SIDEBAR_BG} 0, ${SIDEBAR_BG} 73mm, ${MAIN_BG} 73mm, ${MAIN_BG} 100%)`, color: PRIMARY_TEXT, fontFamily: FONT, boxSizing: "border-box", display: "grid", gridTemplateColumns: "73mm 1fr", pageBreakAfter: "always" }}>
+    <div data-resume-page="true" style={{ width: "210mm", minHeight: "297mm", overflow: "hidden", background: `linear-gradient(to right, ${SIDEBAR_BG} 0, ${SIDEBAR_BG} 34.76%, ${MAIN_BG} 34.76%, ${MAIN_BG} 100%)`, color: PRIMARY_TEXT, fontFamily: FONT, boxSizing: "border-box", display: "grid", gridTemplateColumns: "73mm 1fr", pageBreakAfter: "always" }}>
       <Sidebar data={data} pageIndex={pageIndex} />
       <main style={{ padding: pageIndex === 0 ? "22mm 8mm 15mm 8mm" : "18mm 8mm 15mm 8mm", background: MAIN_BG }}>
         {pageIndex === 0 ? <Header data={data} /> : null}
@@ -289,7 +289,7 @@ export default function ModernProfessionalFourPreview({
   const experience = getMeaningfulExperience(data?.experience);
   const projects = (getSectionByTitle(data?.additional, "Projects")?.items || []).filter(hasText).map(parseProject);
   const references = parseReferenceItems(data?.additional);
-  const excluded = new Set(["projects", "references", "certifications & licenses", "languages"]);
+  const excluded = new Set(["projects", "references", "languages"]);
   const customSections = getAdditionalSections(data?.additional).filter((section) => {
     const title = clean(section?.title).toLowerCase();
     return title && !excluded.has(title) && Array.isArray(section?.items) && section.items.some(hasText);

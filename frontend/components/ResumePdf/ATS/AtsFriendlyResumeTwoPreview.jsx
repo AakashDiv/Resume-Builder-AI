@@ -166,8 +166,8 @@ function Experience({ experiences }) {
         const location = [exp.city, exp.country].filter(hasText).join(", ");
         return (
           <article key={`ats2-exp-${index}`} style={{ breakInside: "avoid" }}>
-            <TwoColumnLine left={clean(exp.jobTitle) || "Position Title"} right={date} boldLeft />
-            <TwoColumnLine left={clean(exp.employer) || "Organization Name"} right={location} boldLeft />
+            <TwoColumnLine left={clean(exp.jobTitle) || ""} right={date} boldLeft />
+            <TwoColumnLine left={clean(exp.employer) || ""} right={location} boldLeft />
             {hasHtmlMarkup(exp.bullets) ? <RichText value={exp.bullets} /> : <BulletList text={exp.bullets} />}
           </article>
         );
@@ -248,7 +248,7 @@ function SimpleSectionItems({ items }) {
 }
 
 export default function AtsFriendlyResumeTwoPreview({ data }) {
-  const fullName = clean(data?.header?.fullName) || "First Name Last Name";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
   const phone = clean(data?.header?.phone);
   const email = clean(data?.header?.email);
   const location = clean(data?.header?.location);
@@ -275,8 +275,8 @@ export default function AtsFriendlyResumeTwoPreview({ data }) {
     <div
       data-resume-page="true"
       style={{
-        width: "216mm",
-        minHeight: "279.4mm",
+        width: "210mm",
+        minHeight: "297mm",
         background: "#ffffff",
         color: BLACK,
         fontFamily: "Arial, Helvetica, sans-serif",

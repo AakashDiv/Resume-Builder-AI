@@ -17,8 +17,8 @@ const INK = "#1d1d1f";
 const BODY = "#3f3f46";
 const MUTED = "#808080";
 const RULE = "#c8c9ff";
-const FIRST_PAGE_UNITS = 98;
-const NEXT_PAGE_UNITS = 104;
+const FIRST_PAGE_UNITS = Infinity;
+const NEXT_PAGE_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -160,7 +160,7 @@ function ExperienceEntry({ item }) {
   return (
     <article style={{ breakInside: "avoid" }}>
       <EntryHeader
-        title={clean(item.jobTitle) || "Position"}
+        title={clean(item.jobTitle) || ""}
         subtitle={clean(item.employer)}
         date={dateRange(item.startDate, item.endDate, item.currentlyWorking)}
       />
@@ -317,7 +317,7 @@ function Page({ blocks, isFirstPage, contact }) {
 }
 
 export default function AtsFriendlyResumeSixPreview({ data }) {
-  const fullName = clean(data?.header?.fullName) || "Monil Mehta";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
   const phone = clean(data?.header?.phone);
   const email = clean(data?.header?.email);
   const location = clean(data?.header?.location);

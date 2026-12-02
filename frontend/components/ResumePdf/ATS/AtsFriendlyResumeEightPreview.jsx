@@ -16,8 +16,8 @@ const INK = "#000000";
 const BLUE = "#0f6890";
 const LINK = "#0b5fa5";
 const FONT = "Georgia, 'Times New Roman', Times, serif";
-const FIRST_PAGE_UNITS = 88;
-const NEXT_PAGE_UNITS = 104;
+const FIRST_PAGE_UNITS = Infinity;
+const NEXT_PAGE_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -91,7 +91,7 @@ function paginate(blocks) {
 }
 
 function Header({ data }) {
-  const fullName = clean(data?.header?.fullName) || "Junaid Arham";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
   const location = clean(data?.header?.location);
   const phone = clean(data?.header?.phone);
   const email = clean(data?.header?.email);

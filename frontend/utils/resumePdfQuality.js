@@ -13,7 +13,14 @@ const PAGE_HEIGHT_TOLERANCE_PX = 6;
 const PAGE_HEIGHT_TOLERANCE_PT = 6;
 
 function stripHtml(value) {
-  return String(value || "").replace(/<[^>]*>/g, " ");
+  return String(value || "")
+    .replace(/<br\s*\/?>|<\/(p|li|div|h[1-6]|blockquote)>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
 }
 
 function cleanText(value) {
@@ -60,6 +67,17 @@ function cleanList(values, maxItems, maxChars) {
 
 function cleanFullList(values) {
   return unique(values.map((item) => cleanText(item)).filter(Boolean));
+}
+
+/* Like cleanList, but a project description keeps one line per bullet. */
+function cleanItems(values) {
+  const lines = (value) =>
+    stripHtml(value)
+      .split(/\r?\n/)
+      .map((line) => line.replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join("\n");
+  return unique(values.map(lines).filter(Boolean));
 }
 
 function extractYear(value) {
@@ -128,7 +146,7 @@ export function normalizeResumeForPdf(resumeData) {
   const additionalSections = rawSections
     .filter((section) => cleanText(section?.title))
     .map((section) => {
-      const items = cleanFullList(Array.isArray(section?.items) ? section.items : []);
+      const items = cleanItems(Array.isArray(section?.items) ? section.items : []);
       return {
         ...section,
         title: cleanText(section?.title),

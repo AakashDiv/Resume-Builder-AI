@@ -1,3 +1,4 @@
+import PagedResume from "./PagedResume.jsx";
 import ResumeRenderer from "../../resume-engine/ResumeRenderer.jsx";
 import AtsFriendlyResumeEightPreview from "../ATS/AtsFriendlyResumeEightPreview.jsx";
 import AtsFriendlyResumeFivePreview from "../ATS/AtsFriendlyResumeFivePreview.jsx";
@@ -54,17 +55,24 @@ export default function DesignableResumePreview({
 
   if (StandaloneComponent) {
     return (
-      <StandaloneComponent
-        data={resumeData}
-        accentColor={designSettings?.accentColor || selectedTemplate?.accent}
-        headerBgColor={designSettings?.headerBgColor}
-        sidebarBgColor={designSettings?.sidebarBgColor || "#2d2d2d"}
-        mainBgColor={designSettings?.mainBgColor || "#ffffff"}
-        primaryTextColor={designSettings?.primaryTextColor || "#111827"}
-        mutedTextColor={designSettings?.mutedTextColor || "#4b5563"}
-        inverseTextColor={designSettings?.inverseTextColor || "#ffffff"}
+      <PagedResume
+        revision={[selectedTemplate.id, resumeData, designSettings]}
+        designSettings={designSettings}
+        templateAccent={selectedTemplate.accent}
+        showGuides={mode === "preview" || mode === "print"}
         onPageCountChange={onPageCountChange}
-      />
+      >
+        <StandaloneComponent
+          data={resumeData}
+          accentColor={designSettings?.accentColor || selectedTemplate?.accent}
+          headerBgColor={designSettings?.headerBgColor}
+          sidebarBgColor={designSettings?.sidebarBgColor || "#2d2d2d"}
+          mainBgColor={designSettings?.mainBgColor || "#ffffff"}
+          primaryTextColor={designSettings?.primaryTextColor || "#111827"}
+          mutedTextColor={designSettings?.mutedTextColor || "#4b5563"}
+          inverseTextColor={designSettings?.inverseTextColor || "#ffffff"}
+        />
+      </PagedResume>
     );
   }
 

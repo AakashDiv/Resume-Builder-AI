@@ -2,12 +2,11 @@ import {
   FaCalendar,
   FaCodeBranch,
   FaEnvelope,
-  FaGithub,
+  FaLinkedin,
   FaGlobe,
   FaGraduationCap,
   FaLocationDot,
-  FaMicrophone,
-  FaTwitter
+  FaPhone
 } from "react-icons/fa6";
 import {
   extractPlainText,
@@ -29,10 +28,10 @@ const BLUE = "#2562a0";
 const LINK = "#0d8bff";
 const BAND = "#d9edff";
 const RULE = "#eef1f4";
-const FIRST_LEFT_UNITS = 92;
-const FIRST_RIGHT_UNITS = 76;
-const NEXT_LEFT_UNITS = 112;
-const NEXT_RIGHT_UNITS = 94;
+const FIRST_LEFT_UNITS = Infinity;
+const FIRST_RIGHT_UNITS = Infinity;
+const NEXT_LEFT_UNITS = Infinity;
+const NEXT_RIGHT_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -121,8 +120,8 @@ function paginate(leftBlocks, rightBlocks) {
 }
 
 function Header({ data }) {
-  const fullName = clean(data?.header?.fullName) || "Saurabh Daware";
-  const headline = clean(data?.header?.headline) || "Professional Title";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
+  const headline = clean(data?.header?.headline);
   const email = clean(data?.header?.email);
   const phone = clean(data?.header?.phone);
   const location = clean(data?.header?.location);
@@ -131,27 +130,26 @@ function Header({ data }) {
 
   return (
     <header style={{ background: BAND, margin: "-14mm -14mm 16mm", padding: "13mm 14mm 10mm" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "18px", alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: "18px", alignItems: "start" }}>
         <div>
           <h1 style={{ margin: 0, color: "#282b30", fontSize: "36px", fontWeight: 500, lineHeight: 1.05, letterSpacing: 0 }}>
             {fullName}
           </h1>
           {headline ? (
             <p style={{ margin: "7px 0 0", color: "#4a4f58", fontSize: "20px", lineHeight: 1.15 }}>
-              # {headline}
+              {headline}
             </p>
           ) : null}
         </div>
         <div style={{ color: "#4a4f58", fontSize: "11.5px", lineHeight: 1.5, minWidth: "56mm" }}>
           {location ? <ContactLine icon={<FaLocationDot />} text={location} /> : null}
           {email ? <ContactLine icon={<FaEnvelope />} text={email} /> : null}
-          {phone ? <ContactLine icon={<FaGlobe />} text={phone} /> : null}
+          {phone ? <ContactLine icon={<FaPhone />} text={phone} /> : null}
         </div>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", marginTop: "11px", color: "#4a4f58", fontSize: "10.5px" }}>
         {portfolio ? <InlineContact icon={<FaGlobe />} text={portfolio} /> : null}
-        {linkedin ? <InlineContact icon={<FaGithub />} text={linkedin} /> : null}
-        {email ? <InlineContact icon={<FaTwitter />} text={email.split("@")[0]} /> : null}
+        {linkedin ? <InlineContact icon={<FaLinkedin />} text={linkedin} /> : null}
       </div>
     </header>
   );
@@ -161,7 +159,7 @@ function ContactLine({ icon, text }) {
   return (
     <p style={{ margin: "0 0 5px", display: "flex", alignItems: "center", gap: "8px" }}>
       <span style={{ width: "12px", color: "#44484f", display: "inline-flex" }}>{icon}</span>
-      <span>{text}</span>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{text}</span>
     </p>
   );
 }
@@ -262,7 +260,7 @@ function EducationEntry({ item }) {
       <EntryHeader
         icon={<FaGraduationCap />}
         title={degree || clean(item.institution) || "Education"}
-        subtitle={clean(item.institution)}
+        subtitle={[item.institution, item.city, item.country].filter(hasText).map(clean).join(", ")}
         date={dateRange(item.startDate, item.endDate, item.currentlyStudying)}
       />
       {hasText(item.details) ? <p style={{ margin: "5px 0 0 26px", color: BODY, fontSize: "10.4px", lineHeight: 1.35 }}>{clean(item.details)}</p> : null}
@@ -315,7 +313,7 @@ function Block({ block }) {
   );
 }
 
-function buildBlocks({ summary, experiences, projects, education, skills, certs, languages, customSections, socials }) {
+function buildBlocks({ summary, experiences, projects, education, skills, certs, languages, customSections }) {
   const left = [];
   const right = [];
 
@@ -333,7 +331,7 @@ function buildBlocks({ summary, experiences, projects, education, skills, certs,
     });
   });
 
-  const skillItems = [...skills, ...certs.map((item) => `Certification: ${clean(item)}`), ...languages.map((item) => `Language: ${clean(item)}`), ...socials];
+  const skillItems = [...skills, ...certs.map((item) => `Certification: ${clean(item)}`), ...languages.map((item) => `Language: ${clean(item)}`)];
   if (skillItems.length) right.push(makeBlock("Technical Skills", "skills", { items: skillItems }, true, "right"));
   education.forEach((item, index) => right.push(makeBlock("Education", "education", item, index === 0, "right")));
 
@@ -386,7 +384,6 @@ export default function AtsFriendlyResumeSevenPreview({ data }) {
   const skills = splitByCommaOrLine(data?.skills?.primarySkills || "");
   const certs = (getSectionByTitle(data?.additional, "Certifications & Licenses")?.items || []).filter(hasText);
   const languages = (getSectionByTitle(data?.additional, "Languages")?.items || []).filter(hasText);
-  const socials = [data?.additional?.linkedin, data?.additional?.portfolio].filter(hasText).map(clean);
   const excluded = new Set(["projects", "references", "certifications & licenses", "languages"]);
   const customSections = getAdditionalSections(data?.additional).filter((section) => {
     const title = clean(section?.title).toLowerCase();
@@ -400,8 +397,7 @@ export default function AtsFriendlyResumeSevenPreview({ data }) {
     skills,
     certs,
     languages,
-    customSections,
-    socials
+    customSections
   });
   const pages = paginate(blocks.left, blocks.right);
 

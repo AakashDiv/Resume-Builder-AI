@@ -17,8 +17,8 @@ const BODY = "#6f6f73";
 const RED = "#df3527";
 const RULE = "#5f5f62";
 const FONT = "'Inter', 'Arial', sans-serif";
-const FIRST_PAGE_UNITS = 136;
-const NEXT_PAGE_UNITS = 136;
+const FIRST_PAGE_UNITS = Infinity;
+const NEXT_PAGE_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -90,7 +90,7 @@ function paginate(blocks) {
 }
 
 function Header({ data }) {
-  const fullName = clean(data?.header?.fullName) || "Shankhadeep Dey";
+  const fullName = clean(data?.header?.fullName) || "Your Name";
   const parts = fullName.split(/\s+/);
   const last = parts.length > 1 ? parts.pop() : "";
   const first = parts.join(" ") || fullName;

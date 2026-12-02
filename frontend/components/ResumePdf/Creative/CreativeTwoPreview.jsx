@@ -18,8 +18,8 @@ const TEXT = "#4a4f52";
 const RULE = "#c9c9c9";
 const FONT = "Poppins, Arial, sans-serif";
 const SERIF = "Georgia, 'Times New Roman', serif";
-const FIRST_MAIN_UNITS = 84;
-const NEXT_MAIN_UNITS = 110;
+const FIRST_MAIN_UNITS = Infinity;
+const NEXT_MAIN_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -265,7 +265,7 @@ export default function CreativeTwoPreview({ data }) {
   const experience = getMeaningfulExperience(data?.experience);
   const projects = (getSectionByTitle(data?.additional, "Projects")?.items || []).filter(hasText).map(parseProject);
   const references = (getSectionByTitle(data?.additional, "References")?.items || []).filter(hasText).map(clean);
-  const excluded = new Set(["projects", "references", "certifications & licenses", "languages"]);
+  const excluded = new Set(["projects", "references", "languages"]);
   const customSections = getAdditionalSections(data?.additional).filter((section) => {
     const title = clean(section?.title).toLowerCase();
     return title && !excluded.has(title) && Array.isArray(section?.items) && section.items.some(hasText);

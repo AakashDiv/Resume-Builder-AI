@@ -12,6 +12,7 @@ import {
   splitBullets,
   splitByCommaOrLine
 } from "../common/previewUtils.js";
+import ResumePhoto from "../common/ResumePhoto.jsx";
 
 const NAVY = "#303b4d";
 const SIDEBAR = "#e2e2e2";
@@ -28,9 +29,8 @@ const MUTED_TEXT = "var(--resume-muted-text, #4b5563)";
 const INVERSE_TEXT = "var(--resume-inverse-text, #ffffff)";
 const ACCENT_COLOR = "var(--resume-accent, #1f3449)";
 const FONT = "Inter, Arial, sans-serif";
-const FIRST_UNITS = 112;
-const NEXT_UNITS = 128;
-const DEFAULT_PHOTO = "/resume-assets/modern-professional-1-photo.png";
+const FIRST_UNITS = Infinity;
+const NEXT_UNITS = Infinity;
 
 function clean(value) {
   return extractPlainText(value).replace(/\s+/g, " ").trim();
@@ -123,21 +123,21 @@ function ContactRow({ icon, text }) {
   if (!hasText(text)) return null;
   return (
     <p style={{ margin: "0 0 14px", color: PRIMARY_TEXT, fontSize: "11px", lineHeight: 1.25, display: "grid", gridTemplateColumns: "16px 1fr", gap: "9px", alignItems: "center" }}>
-      <span>{icon}</span><span>{clean(text)}</span>
+      <span>{icon}</span><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{clean(text)}</span>
     </p>
   );
 }
 
 function Sidebar({ data, pageIndex }) {
   const uploadedPhoto = String(data?.header?.photo || "").trim();
-  const photo = uploadedPhoto || DEFAULT_PHOTO;
+  const photo = uploadedPhoto || "";
   const skills = splitByCommaOrLine(data?.skills?.primarySkills || "");
   const languages = (getSectionByTitle(data?.additional, "Languages")?.items || []).filter(hasText);
   const references = (getSectionByTitle(data?.additional, "References")?.items || []).filter(hasText);
   return (
     <aside style={{ background: SIDEBAR_BG, padding: pageIndex === 0 ? "0 10mm 14mm" : "14mm 10mm", minHeight: pageIndex === 0 ? "247mm" : "297mm" }}>
       {pageIndex === 0 ? (
-        <img src={photo} alt="" style={{ width: "49mm", height: "49mm", borderRadius: "50%", objectFit: "cover", border: "4px solid #ffffff", margin: "-35mm auto 22mm", display: "block" }} />
+        <ResumePhoto src={photo} name={data?.header?.fullName} style={{ width: "49mm", height: "49mm", borderRadius: "50%", objectFit: "cover", border: "4px solid #ffffff", margin: "-35mm auto 22mm", display: "block" }} />
       ) : null}
       {pageIndex === 0 ? (
         <section style={{ marginBottom: "26px" }}>
@@ -299,7 +299,7 @@ export default function ModernProfessionalOnePreview({
   const experience = getMeaningfulExperience(data?.experience);
   const education = getMeaningfulEducation(data?.education);
   const projects = (getSectionByTitle(data?.additional, "Projects")?.items || []).filter(hasText).map(parseProject);
-  const excluded = new Set(["projects", "references", "certifications & licenses", "languages"]);
+  const excluded = new Set(["projects", "references", "languages"]);
   const customSections = getAdditionalSections(data?.additional).filter((section) => {
     const title = clean(section?.title).toLowerCase();
     return title && !excluded.has(title) && Array.isArray(section?.items) && section.items.some(hasText);

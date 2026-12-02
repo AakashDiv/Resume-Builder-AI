@@ -262,6 +262,8 @@ export default function WhiteBlackModernMinimalistPreview({ data }) {
         width: "210mm",
         minHeight: "297mm",
         position: "relative",
+        display: "flex",
+        alignItems: "stretch",
         background: WHITE,
         color: INK,
         fontFamily: "'Poppins', 'Manrope', Arial, sans-serif",
@@ -296,41 +298,11 @@ export default function WhiteBlackModernMinimalistPreview({ data }) {
         )}
       </div>
 
-      <header
-        style={{
-          position: "absolute",
-          left: "85.9mm",
-          top: "49.6mm",
-          right: "10mm"
-        }}
-      >
-        <h1
-          style={{
-            margin: 0,
-            color: INK,
-            fontSize: "40px",
-            fontWeight: 800,
-            lineHeight: 0.96,
-            letterSpacing: 0,
-            wordBreak: "break-word"
-          }}
-        >
-          {fullName}
-        </h1>
-        {headline ? (
-          <p style={{ margin: "9px 0 0", color: MUTED, fontSize: "19px", fontWeight: 500, lineHeight: 1.1 }}>
-            {headline}
-          </p>
-        ) : null}
-      </header>
-
       <aside
         style={{
-          position: "absolute",
-          left: "11mm",
-          top: "64.9mm",
           width: "64.8mm",
-          minHeight: "221.2mm",
+          flexShrink: 0,
+          margin: "64.9mm 0 11mm 11mm",
           background: DARK,
           color: WHITE,
           padding: "13.3mm 13mm 12mm",
@@ -373,14 +345,35 @@ export default function WhiteBlackModernMinimalistPreview({ data }) {
 
       <main
         style={{
-          position: "absolute",
-          left: "85.9mm",
-          top: headline.length > 38 ? "92mm" : "83mm",
-          right: "10mm",
-          bottom: "11mm",
-          overflow: "hidden"
+          flex: 1,
+          minWidth: 0,
+          padding: "49.6mm 10mm 11mm 10.1mm",
+          boxSizing: "border-box"
         }}
       >
+        <header
+          style={{ minHeight: "33.4mm", paddingBottom: "9mm", boxSizing: "border-box" }}
+        >
+          <h1
+            style={{
+              margin: 0,
+              color: INK,
+              fontSize: "40px",
+              fontWeight: 800,
+              lineHeight: 0.96,
+              letterSpacing: 0,
+              wordBreak: "break-word"
+            }}
+          >
+            {fullName}
+          </h1>
+          {headline ? (
+            <p style={{ margin: "9px 0 0", color: MUTED, fontSize: "19px", fontWeight: 500, lineHeight: 1.1 }}>
+              {headline}
+            </p>
+          ) : null}
+        </header>
+
         {hasText(summary) ? (
           <section style={{ breakInside: "avoid" }}>
             <MainHeading>Profile Summary</MainHeading>

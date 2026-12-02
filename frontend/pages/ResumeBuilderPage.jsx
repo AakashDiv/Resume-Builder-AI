@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
+import { exportResumePdf } from "../utils/resumeExport.js";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
@@ -121,6 +121,7 @@ const SUMMARY_LIBRARY = [
   }
 ];
 const FONT_STYLE_OPTIONS = [
+  { label: "Template default", value: "default" },
   { label: "Inter", value: "inter" },
   { label: "Roboto", value: "roboto" },
   { label: "Lato", value: "lato" },
@@ -680,10 +681,12 @@ function splitByCommaOrLine(text) {
 }
 
 function splitMonthYear(value) {
+  // Accepts "May 2022", "May", "2022" and "September 2022".
   const text = String(value || "").trim();
-  const match = text.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})$/i);
-  if (!match) return { month: "", year: "" };
-  return { month: match[1], year: match[2] };
+  const word = text.match(/^[A-Za-z]+/)?.[0].slice(0, 3).toLowerCase() || "";
+  const month = MONTH_OPTIONS.find((item) => item.toLowerCase() === word) || "";
+  const year = text.match(/\b(19|20)\d{2}\b/)?.[0] || "";
+  return { month, year };
 }
 
 function composeMonthYear(month, year) {
@@ -832,7 +835,7 @@ export default function ResumeBuilderPage() {
     primaryTextColor: initialColorDefaults.primaryTextColor,
     mutedTextColor: initialColorDefaults.mutedTextColor,
     inverseTextColor: initialColorDefaults.inverseTextColor,
-    fontStyle: "inter",
+    fontStyle: "default",
     fontSize: 11,
     headingSize: 34,
     sectionSpacing: 18,
@@ -910,7 +913,10 @@ export default function ResumeBuilderPage() {
       const measuredWidth = node.getBoundingClientRect().width || node.clientWidth || 0;
       if (measuredWidth < 120) return false;
 
-      const availableWidth = Math.max(measuredWidth - 16, 1);
+      const style = window.getComputedStyle(node);
+      const chrome = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"]
+        .reduce((total, key) => total + (Number.parseFloat(style[key]) || 0), 0);
+      const availableWidth = Math.max(measuredWidth - chrome - 8, 1);
       const nextScale = Math.min(1, availableWidth / A4_WIDTH_PX);
       setPreviewScale(Number.isFinite(nextScale) && nextScale > 0 ? nextScale : 1);
       return true;
@@ -1001,38 +1007,13 @@ export default function ResumeBuilderPage() {
     reader.readAsDataURL(file);
   }
 
-  async function downloadPdf() {
+  async function downloadPdf(options) {
     const targetNode = pdfRef.current || previewRef.current;
     if (!targetNode || downloading) return;
 
     setDownloading(true);
     try {
-      const pdf = new jsPDF("p", "pt", "a4");
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      const pageNodes = Array.from(targetNode.querySelectorAll("[data-resume-page='true']"));
-      const captureNodes = pageNodes.length ? pageNodes : [targetNode];
-
-      for (let index = 0; index < captureNodes.length; index += 1) {
-        const pageNode = captureNodes[index];
-        const canvas = await html2canvas(pageNode, {
-          scale: 2,
-          backgroundColor: "#ffffff",
-          useCORS: true,
-          width: pageNode.scrollWidth || A4_WIDTH_PX,
-          height: pageNode.scrollHeight || A4_HEIGHT_PX,
-          windowWidth: pageNode.scrollWidth || A4_WIDTH_PX,
-          windowHeight: pageNode.scrollHeight || A4_HEIGHT_PX,
-          scrollX: 0,
-          scrollY: 0
-        });
-
-        if (index > 0) pdf.addPage();
-        pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, pageWidth, pageHeight);
-      }
-
-      pdf.save(`${(resumeForRender.header.fullName || "resume").replace(/\s+/g, "_")}.pdf`);
+      await exportResumePdf(targetNode, `${(resumeForRender.header.fullName || "resume").trim().replace(/\s+/g, "_")}.pdf`, { print: options?.print === true });
     } finally {
       setDownloading(false);
     }
@@ -1144,9 +1125,12 @@ export default function ResumeBuilderPage() {
                     </span>
                   </>
                 ) : (
-                  <span className="premium-step-icon">
-                    {done ? <FaCheck aria-hidden /> : steps.findIndex((item) => item.key === step.key) + 1}
-                  </span>
+                  <>
+                    <span className="premium-step-icon">
+                      {done ? <FaCheck aria-hidden /> : steps.findIndex((item) => item.key === step.key) + 1}
+                    </span>
+                    <span className="premium-step-label">{step.label}</span>
+                  </>
                 )}
               </button>
             );
@@ -1166,7 +1150,7 @@ export default function ResumeBuilderPage() {
         ) : null}
       </aside>
 
-      <section className="premium-editor-panel print:hidden">
+      <section className={`premium-editor-panel print:hidden ${activeStep === "finalize" ? "is-finalize" : ""}`}>
         <header className="premium-action-bar">
           <div className="premium-action-title-row">
             <button
@@ -1760,6 +1744,16 @@ function FinalizeReviewPanel({ data, actions }) {
     ["Additional", "additional"]
   ];
   const pageCount = Math.max(1, actions.estimatedPages || 1);
+  const [canvasWidth, setCanvasWidth] = useState(0);
+  const pageZoom = canvasWidth ? Math.min(finalizeZoom, Math.max(0.3, (canvasWidth - 8) / A4_WIDTH_PX)) : finalizeZoom;
+
+  useEffect(() => {
+    const node = finalizeCanvasRef.current;
+    if (!node) return undefined;
+    const observer = new ResizeObserver(([entry]) => setCanvasWidth(entry.contentRect.width));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     setActivePage((page) => Math.min(page, pageCount));
@@ -1768,12 +1762,11 @@ function FinalizeReviewPanel({ data, actions }) {
   useEffect(() => {
     const node = finalizeCanvasRef.current;
     if (!node) return;
-    const pageGap = 16;
     node.scrollTo({
-      top: Math.max(0, (activePage - 1) * (A4_HEIGHT_PX + pageGap) * finalizeZoom),
+      top: Math.max(0, (activePage - 1) * A4_HEIGHT_PX * pageZoom),
       behavior: "smooth"
     });
-  }, [activePage, finalizeZoom]);
+  }, [activePage, pageZoom]);
 
   const openFinalizeDrawer = (focus = "resume_sections") => {
     actions.setFinalizeFocus(focus);
@@ -1787,8 +1780,7 @@ function FinalizeReviewPanel({ data, actions }) {
   };
 
   return (
-    <div className="premium-finalize premium-finalize-review">
-      {isEditDrawerOpen ? <button type="button" className="premium-finalize-drawer-backdrop" onClick={() => setIsEditDrawerOpen(false)} aria-label="Close edit drawer" /> : null}
+    <div className={`premium-finalize premium-finalize-review ${isEditDrawerOpen ? "is-drawer-open" : ""}`}>
       <aside className={`premium-finalize-drawer ${isEditDrawerOpen ? "is-open" : ""}`} aria-hidden={!isEditDrawerOpen}>
         <div className="premium-finalize-drawer-head">
           <div>
@@ -1869,7 +1861,7 @@ function FinalizeReviewPanel({ data, actions }) {
             <div className="premium-finalize-design-controls">
               <label className="block text-sm font-semibold">Font Style</label>
               <select
-                value={actions.designSettings?.fontStyle || "inter"}
+                value={actions.designSettings?.fontStyle || "default"}
                 onChange={(event) =>
                   actions.setDesignSettings((prev) => ({ ...prev, fontStyle: event.target.value }))
                 }
@@ -1996,7 +1988,7 @@ function FinalizeReviewPanel({ data, actions }) {
               <button type="button" onClick={() => setFinalizeZoom((value) => Math.max(0.65, Number((value - 0.05).toFixed(2))))} aria-label="Zoom out">
                 <FaMagnifyingGlassMinus />
               </button>
-              <span>{Math.round(finalizeZoom * 100)}%</span>
+              <span>{Math.round(pageZoom * 100)}%</span>
               <button type="button" onClick={() => setFinalizeZoom((value) => Math.min(1.2, Number((value + 0.05).toFixed(2))))} aria-label="Zoom in">
                 <FaMagnifyingGlassPlus />
               </button>
@@ -2019,8 +2011,8 @@ function FinalizeReviewPanel({ data, actions }) {
           <div
             className="premium-finalize-page-shell"
             style={{
-              width: `${A4_WIDTH_PX * finalizeZoom}px`,
-              height: `${(A4_HEIGHT_PX * pageCount + 16 * Math.max(0, pageCount - 1)) * finalizeZoom}px`
+              width: `${A4_WIDTH_PX * pageZoom}px`,
+              height: `${A4_HEIGHT_PX * pageCount * pageZoom}px`
             }}
           >
             <div
@@ -2028,7 +2020,7 @@ function FinalizeReviewPanel({ data, actions }) {
               style={{
                 width: `${A4_WIDTH_PX}px`,
                 minHeight: `${A4_HEIGHT_PX}px`,
-                transform: `scale(${finalizeZoom})`
+                transform: `scale(${pageZoom})`
               }}
             >
               <DesignableResumePreview
@@ -2048,7 +2040,7 @@ function FinalizeReviewPanel({ data, actions }) {
             <FaDownload />
             <span>{actions.downloading ? "Preparing" : "Download"}</span>
           </button>
-          <button type="button" onClick={() => window.print()}>
+          <button type="button" onClick={() => actions.downloadPdf({ print: true })}>
             <FaPrint />
             <span>Print</span>
           </button>
@@ -2290,6 +2282,14 @@ function SkillsComposer({ value, onChange, headline }) {
   const [query, setQuery] = useState("");
   const [remoteSkills, setRemoteSkills] = useState(null);
   const selectedSkills = useMemo(() => splitByCommaOrLine(value), [value]);
+  const [draft, setDraft] = useState(() => selectedSkills.join("\n"));
+
+  // Rebuild the editor only when skills change from outside it (+ / - buttons, demo data, reset).
+  useEffect(() => {
+    setDraft((current) =>
+      splitByCommaOrLine(current).join(", ") === selectedSkills.join(", ") ? current : selectedSkills.join("\n")
+    );
+  }, [selectedSkills]);
   const normalizedQuery = String(query || headline || "").trim().toLowerCase();
 
   useEffect(() => {
@@ -2342,7 +2342,7 @@ function SkillsComposer({ value, onChange, headline }) {
             {suggestions.map((skill) => {
               const selected = selectedSkills.includes(skill);
               return (
-                <div key={skill} className="flex items-center justify-between rounded-full border border-slate-200 px-3 py-2">
+                <div key={skill} className="flex items-center gap-3 rounded-full border border-slate-200 px-3 py-2">
                   <button
                     type="button"
                     onClick={() => (selected ? removeSkill(skill) : addSkill(skill))}
@@ -2365,8 +2365,11 @@ function SkillsComposer({ value, onChange, headline }) {
         <label className="block rounded-lg border border-slate-200 bg-white p-3">
           <span className="mb-1 block text-sm font-semibold text-slate-700">Selected Skills</span>
           <RichTextEditor
-            value={selectedSkills.join("\n")}
-            onChange={(nextValue) => onChange(splitByCommaOrLine(nextValue).join(", "))}
+            value={draft}
+            onChange={(nextValue) => {
+              setDraft(nextValue);
+              onChange(splitByCommaOrLine(nextValue).join(", "));
+            }}
             placeholder="Selected skills appear here. One per line."
             mode="bullets"
             minHeight={220}
@@ -2403,7 +2406,7 @@ function SummaryComposer({ value, onChange, headline }) {
       return;
     }
     if (current.includes(text)) return;
-    onChange(`${current}\n\n${text}`);
+    onChange(current.includes("<") ? `${current}<p>${escapeHtml(text)}</p>` : `${current}\n\n${text}`);
   }
 
   return (
@@ -2917,11 +2920,11 @@ function AdditionalSectionsEditor({ additional, onChange, headline }) {
         )}
       </div>
 
-      {isAddModalOpen ? (
-        <div className="fixed inset-0 z-50 bg-slate-950/40 p-4 backdrop-blur-sm">
-          <div className="mx-auto w-full max-w-4xl rounded-2xl bg-white p-6 shadow-2xl">
+      {isAddModalOpen ? createPortal(
+        <div className="builder-modal">
+          <div className="builder-modal-panel max-w-4xl" role="dialog" aria-modal="true">
             <div className="mb-5 flex items-center justify-between">
-              <h3 className="text-4xl font-extrabold">Add sections</h3>
+              <h3 className="text-xl font-extrabold text-slate-900">Add sections</h3>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
@@ -2939,7 +2942,7 @@ function AdditionalSectionsEditor({ additional, onChange, headline }) {
                     type="button"
                     key={preset.key}
                     onClick={() => togglePreset(preset.key)}
-                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-xl font-semibold ${
+                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold ${
                       checked ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-300 text-slate-800 hover:bg-slate-50"
                     }`}
                   >
@@ -2962,27 +2965,28 @@ function AdditionalSectionsEditor({ additional, onChange, headline }) {
               />
             </div>
 
-            <div className="mt-7 flex items-center justify-between">
-              <button type="button" onClick={() => setIsAddModalOpen(false)} className="text-2xl font-bold text-blue-600 hover:text-blue-700">
+            <div className="builder-modal-footer">
+              <button type="button" onClick={() => setIsAddModalOpen(false)} className="text-sm font-bold text-blue-600 hover:text-blue-700">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleAddSections}
-                className="rounded-full bg-blue-600 px-10 py-3 text-2xl font-bold text-white hover:bg-blue-700"
+                className="rounded-full bg-blue-600 px-8 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
               >
                 Done
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       ) : null}
 
-      {editingSection ? (
-        <div className="fixed inset-0 z-50 bg-slate-950/40 p-4 backdrop-blur-sm">
-          <div className="mx-auto w-full max-w-4xl rounded-2xl bg-white p-6 shadow-2xl">
+      {editingSection ? createPortal(
+        <div className="builder-modal">
+          <div className="builder-modal-panel max-w-4xl" role="dialog" aria-modal="true">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-5xl font-extrabold">{editingSection.title || "Edit Section"}</h3>
+              <h3 className="text-xl font-extrabold text-slate-900">{editingSection.title || "Edit Section"}</h3>
               <button
                 type="button"
                 onClick={() => setEditingSection(null)}
@@ -2991,16 +2995,16 @@ function AdditionalSectionsEditor({ additional, onChange, headline }) {
                 X
               </button>
             </div>
-            <p className="mb-4 text-3xl text-slate-700">Edit title and details for this section.</p>
+            <p className="mb-4 text-sm text-slate-500">Edit title and details for this section.</p>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <label className="mb-2 block text-3xl font-bold text-slate-900">
+              <label className="mb-2 block text-sm font-bold text-slate-900">
                 Section Title
               </label>
               <input
                 value={editingSection.title}
                 onChange={(event) => setEditingSection((prev) => ({ ...prev, title: event.target.value }))}
-                className="mb-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xl text-slate-900 outline-none focus:border-blue-500"
+                className="mb-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
               />
 
               <div className="space-y-2">
@@ -3015,7 +3019,7 @@ function AdditionalSectionsEditor({ additional, onChange, headline }) {
                           return { ...prev, items: next };
                         })
                       }
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xl text-slate-900 outline-none focus:border-blue-500"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
                     />
                     <button
                       type="button"
@@ -3050,25 +3054,26 @@ function AdditionalSectionsEditor({ additional, onChange, headline }) {
               />
             </div>
 
-            <div className="mt-7 flex items-center justify-between">
-              <button type="button" onClick={() => setEditingSection(null)} className="text-2xl font-bold text-blue-600 hover:text-blue-700">
+            <div className="builder-modal-footer">
+              <button type="button" onClick={() => setEditingSection(null)} className="text-sm font-bold text-blue-600 hover:text-blue-700">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveEditSection}
-                className="rounded-full bg-blue-600 px-10 py-3 text-2xl font-bold text-white hover:bg-blue-700"
+                className="rounded-full bg-blue-600 px-8 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
               >
                 Done
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       ) : null}
 
-      {editingCerts ? (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/40 p-4 backdrop-blur-sm">
-          <div className="mx-auto my-4 w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
+      {editingCerts ? createPortal(
+        <div className="builder-modal">
+          <div className="builder-modal-panel max-w-xl" role="dialog" aria-modal="true">
             <div className="mb-1 flex items-center justify-between">
               <h3 className="text-2xl font-extrabold text-slate-900">{editingCerts.title || "Certifications & Licenses"}</h3>
               <button
@@ -3188,25 +3193,26 @@ function AdditionalSectionsEditor({ additional, onChange, headline }) {
               }
             />
 
-            <div className="mt-6 flex items-center justify-between">
-              <button type="button" onClick={() => setEditingCerts(null)} className="text-lg font-bold text-blue-600 hover:text-blue-700">
+            <div className="builder-modal-footer">
+              <button type="button" onClick={() => setEditingCerts(null)} className="text-sm font-bold text-blue-600 hover:text-blue-700">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveCerts}
-                className="rounded-full bg-blue-600 px-8 py-2.5 text-lg font-bold text-white hover:bg-blue-700"
+                className="rounded-full bg-blue-600 px-8 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
               >
                 Save
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       ) : null}
 
-      {editingProjects ? (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/40 p-4 backdrop-blur-sm">
-          <div className="mx-auto my-4 w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
+      {editingProjects ? createPortal(
+        <div className="builder-modal">
+          <div className="builder-modal-panel max-w-2xl" role="dialog" aria-modal="true">
             <div className="mb-1 flex items-center justify-between">
               <h3 className="text-2xl font-extrabold text-slate-900">{editingProjects.title || "Projects"}</h3>
               <button
@@ -3369,20 +3375,21 @@ function AdditionalSectionsEditor({ additional, onChange, headline }) {
               }
             />
 
-            <div className="mt-6 flex items-center justify-between">
-              <button type="button" onClick={() => { setEditingProjects(null); setPrewriteOpenIndex(null); }} className="text-lg font-bold text-blue-600 hover:text-blue-700">
+            <div className="builder-modal-footer">
+              <button type="button" onClick={() => { setEditingProjects(null); setPrewriteOpenIndex(null); }} className="text-sm font-bold text-blue-600 hover:text-blue-700">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveProjects}
-                className="rounded-full bg-blue-600 px-8 py-2.5 text-lg font-bold text-white hover:bg-blue-700"
+                className="rounded-full bg-blue-600 px-8 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
               >
                 Save
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       ) : null}
     </div>
   );

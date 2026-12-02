@@ -42,8 +42,8 @@ export function extractPlainText(value) {
   const raw = String(value || "");
   if (!raw.includes("<")) return raw;
   const parser = document.createElement("div");
-  parser.innerHTML = raw;
-  return parser.textContent || "";
+  parser.innerHTML = raw.replace(/<br\s*\/?>|<\/(p|li|div|h[1-6]|blockquote)>/gi, "$&\n");
+  return (parser.textContent || "").replace(/\u00a0/g, " ").replace(/\n{2,}/g, "\n").trim();
 }
 
 export function hasText(value) {

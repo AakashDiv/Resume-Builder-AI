@@ -57,7 +57,7 @@ export default function App() {
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="pricing" element={<PublicPricingPage />} />
         <Route path="enterprise" element={<PublicPricingPage />} />
-        <Route path="builder" element={<div className="container mx-auto w-full max-w-[1440px] px-4 py-10 md:px-6"><ResumeBuilderPage /></div>} />
+        <Route path="builder" element={<div className="mx-auto w-full max-w-[1600px] px-3 py-3"><ResumeBuilderPage /></div>} />
         <Route path="blog" element={<BlogListPage />} />
         <Route path="blog/:slug" element={<BlogDetailPage />} />
         <Route path="privacy-policy" element={<StaticInfoPage type="privacy" />} />
