@@ -74,7 +74,8 @@ router.post(
     body("jobId").optional().isMongoId().withMessage("jobId must be a valid id"),
     body("role").optional().isString().withMessage("role must be a string"),
     body("company").optional().isString().withMessage("company must be a string"),
-    body("jobDescriptionText").optional().isString().withMessage("jobDescriptionText must be a string")
+    body("jobDescriptionText").optional().isString().withMessage("jobDescriptionText must be a string"),
+    body("resumeText").optional().isString().isLength({ max: 50000 }).withMessage("resumeText must be under 50000 characters")
   ],
   generateCoverLetter
 );

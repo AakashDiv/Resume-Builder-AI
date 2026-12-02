@@ -12,6 +12,7 @@ import billingRoutes from "../routes/billing.routes.js";
 import scraperRoutes from "../routes/scraper.routes.js";
 import protectedRoutes from "../routes/protected.routes.js";
 import resumeRoutes from "../routes/resume.routes.js";
+import savedResumeRoutes from "../routes/savedResume.routes.js";
 import profileRoutes from "../routes/profile.routes.js";
 import matchRoutes from "../routes/match.routes.js";
 import applyRoutes from "../routes/apply.routes.js";
@@ -42,6 +43,8 @@ app.use(
   })
 );
 app.post("/api/billing/webhook", express.raw({ type: "application/json" }), stripeWebhook);
+// Saved resumes can carry a photo, so they get a larger body limit than the rest of the API.
+app.use("/api/resumes", express.json({ limit: "6mb" }));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(compression());
@@ -68,6 +71,7 @@ app.use("/api/billing", billingRoutes);
 app.use("/api/scraper", scraperRoutes);
 app.use("/api/protected", protectedRoutes);
 app.use("/api/resume", resumeRoutes);
+app.use("/api/resumes", savedResumeRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/match", matchRoutes);
 app.use("/api/apply", applyRoutes);

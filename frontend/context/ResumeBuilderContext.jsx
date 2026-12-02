@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { setCurrentResumeId } from "../services/savedResumeApi.js";
 
 const DRAFT_KEY = "resume_builder_draft_v2";
 
@@ -86,9 +87,11 @@ export function ResumeBuilderProvider({ children }) {
   const actions = useMemo(
     () => ({
       resetDraft() {
+        setCurrentResumeId(""); // a blank draft must not overwrite a saved resume
         setResumeData(defaultState);
       },
       loadDraft(nextDraft) {
+        setCurrentResumeId("");
         setResumeData(normalizeDraft(nextDraft));
       },
       updateHeader(field, value) {

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import ResumeSourcePicker from "../components/ResumeSourcePicker.jsx";
 import { scoreResume } from "../services/resumeApi.js";
 
 const initialForm = {
@@ -48,6 +49,8 @@ export default function AtsScorePage() {
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           Paste your resume and a job description to find missing keywords, scoring gaps, and fixes before you apply.
         </p>
+
+        <ResumeSourcePicker value={form.resumeText} onPick={(resumeText) => setForm((prev) => ({ ...prev, resumeText }))} />
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <label className="block">

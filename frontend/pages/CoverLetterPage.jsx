@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchMatchedJobs } from "../services/matchApi.js";
 import { generateCoverLetter } from "../services/resumeApi.js";
+import ResumeSourcePicker from "../components/ResumeSourcePicker.jsx";
 
 const initialForm = { jobId: "", role: "", company: "", jobDescriptionText: "" };
 
@@ -89,6 +90,7 @@ export default function CoverLetterPage() {
   const [result,           setResult]           = useState("");
   const [copied,           setCopied]           = useState(false);
   const [showJobPicker,    setShowJobPicker]    = useState(false);
+  const [resumeText,       setResumeText]       = useState("");
   const tip = useCycleTip(generating);
 
   useEffect(() => {
@@ -134,6 +136,7 @@ export default function CoverLetterPage() {
       if (form.role.trim())               payload.role              = form.role.trim();
       if (form.company.trim())            payload.company           = form.company.trim();
       if (form.jobDescriptionText.trim()) payload.jobDescriptionText = form.jobDescriptionText.trim();
+      if (resumeText.trim())              payload.resumeText        = resumeText.trim();
       const data = await generateCoverLetter(payload);
       setResult(data.coverLetter || "");
     } catch (err) {
@@ -195,6 +198,8 @@ export default function CoverLetterPage() {
           ⚠ {error}
         </div>
       )}
+
+      <ResumeSourcePicker value={resumeText} onPick={setResumeText} showPreview />
 
       {/* ── Main 2-col ── */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, alignItems: "start" }}>

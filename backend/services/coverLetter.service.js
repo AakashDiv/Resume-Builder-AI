@@ -36,7 +36,8 @@ export async function generateCoverLetterForJob({
   jobId,
   role,
   company,
-  jobDescriptionText
+  jobDescriptionText,
+  resumeText
 }) {
   const [user, profile, job] = await Promise.all([
     User.findById(userId).select("_id name email"),
@@ -88,7 +89,9 @@ export async function generateCoverLetterForJob({
               name: profile?.extractedProfile?.fullName || user.name,
               targetRole: profile?.extractedProfile?.targetRole || "",
               skills,
-              summary: profile?.summary || ""
+              summary: profile?.summary || "",
+              // The resume the user picked wins over the stored profile.
+              resume: String(resumeText || profile?.resumeMarkdown || "").slice(0, 8000)
             },
             company: effectiveCompany,
             role: effectiveRole,

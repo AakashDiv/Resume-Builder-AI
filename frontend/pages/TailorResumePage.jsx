@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ResumeSourcePicker from "../components/ResumeSourcePicker.jsx";
 import { tailorResume } from "../services/resumeApi.js";
 
 const initialForm = {
@@ -57,6 +58,8 @@ export default function TailorResumePage() {
             Pro Only
           </span>
         </div>
+
+        <ResumeSourcePicker value={form.resumeText} onPick={(resumeText) => setForm((prev) => ({ ...prev, resumeText }))} />
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <label className="block">

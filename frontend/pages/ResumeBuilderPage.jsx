@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { exportResumePdf } from "../utils/resumeExport.js";
+import SavedResumesModal from "../components/SavedResumesModal.jsx";
+import { isAuthenticated } from "../services/authStorage.js";
+import { saveCurrentResume } from "../services/savedResumeApi.js";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import ReactQuill from "react-quill";
@@ -854,6 +857,9 @@ export default function ResumeBuilderPage() {
   const [previewContentHeight, setPreviewContentHeight] = useState(A4_HEIGHT_PX);
   const [estimatedPages, setEstimatedPages] = useState(1);
   const [saveNotice, setSaveNotice] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+  const pendingDesignRef = useRef(null);
 
   const normalizedResult = useMemo(() => normalizeResumeForPdf(resumeData), [resumeData]);
   const resumeForRender = useMemo(
@@ -880,7 +886,10 @@ export default function ResumeBuilderPage() {
 
   useEffect(() => {
     const nextDefaults = getTemplateColorDefaults(selectedTemplate);
-    setDesignSettings((prev) => ({ ...prev, ...nextDefaults }));
+    // A saved resume brings its own design, which wins over the template defaults.
+    const saved = pendingDesignRef.current;
+    pendingDesignRef.current = null;
+    setDesignSettings((prev) => ({ ...prev, ...nextDefaults, ...saved }));
   }, [selectedTemplate.id]);
 
   const completedMap = useMemo(
@@ -1044,10 +1053,40 @@ export default function ResumeBuilderPage() {
     setActiveStep("finalize");
   }
 
-  function handleSaveDraft() {
+  function showNotice(message) {
+    setSaveNotice(message);
+    window.setTimeout(() => setSaveNotice(""), 3500);
+  }
+
+  async function handleSaveDraft({ asNew = false } = {}) {
     localStorage.setItem("resume_builder_manual_save_at", new Date().toISOString());
-    setSaveNotice("Draft saved");
-    window.setTimeout(() => setSaveNotice(""), 1800);
+    if (!isAuthenticated()) {
+      showNotice("Saved on this device. Log in to save it to your account.");
+      return false;
+    }
+    setSaving(true);
+    try {
+      const item = await saveCurrentResume({ data: resumeData, templateId: selectedTemplate.id, designSettings }, { asNew });
+      showNotice(`Saved to your account: ${item.title}`);
+      return true;
+    } catch (error) {
+      showNotice(`Saved on this device only. ${error?.response?.data?.message || "The server could not be reached."}`);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function openSavedResume(item) {
+    const templateId = getTemplateById(item.templateId).id;
+    loadDraft(item.data);
+    if (templateId !== selectedTemplate.id) {
+      pendingDesignRef.current = item.designSettings;
+      selectTemplate(templateId);
+    } else {
+      setDesignSettings((prev) => ({ ...prev, ...item.designSettings }));
+    }
+    setActiveStep("header");
   }
 
   const effectivePreviewScale = previewScale * previewZoom;
@@ -1186,8 +1225,11 @@ export default function ResumeBuilderPage() {
             <button onClick={resetDraft} className="premium-ghost-button">
               Reset Draft
             </button>
-            <button onClick={handleSaveDraft} className="premium-ghost-button">
-              Save Draft
+            <button type="button" onClick={() => handleSaveDraft()} disabled={saving} className="premium-ghost-button">
+              {saving ? "Saving..." : "Save Resume"}
+            </button>
+            <button type="button" onClick={() => setIsLibraryOpen(true)} className="premium-ghost-button">
+              My Resumes
             </button>
             <button
               onClick={() => setIsPreviewOpen(true)}
@@ -1371,6 +1413,13 @@ export default function ResumeBuilderPage() {
           </div>
         </div>
       ) : null}
+
+      <SavedResumesModal
+        open={isLibraryOpen}
+        onClose={() => setIsLibraryOpen(false)}
+        onOpenResume={openSavedResume}
+        onSaveAsNew={() => handleSaveDraft({ asNew: true })}
+      />
 
       <ResumeUploadModal
         open={isUploadOpen}
