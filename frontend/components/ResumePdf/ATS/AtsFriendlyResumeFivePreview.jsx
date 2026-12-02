@@ -249,6 +249,7 @@ export default function AtsFriendlyResumeFivePreview({ data }) {
     >
       <header style={{ textAlign: "center", marginBottom: "5px" }}>
         <h1 style={{ margin: 0, color: INK, fontSize: "30px", fontWeight: 400, lineHeight: 0.95 }}>{fullName}</h1>
+        {data?.header?.headline ? <p style={{ margin: "5px 0 0", color: "#111111", fontSize: "14px", lineHeight: 1.25 }}>{data.header.headline}</p> : null}
         {contactOne.length ? (
           <p style={{ margin: "4px 0 0", color: INK, fontSize: "13px", lineHeight: 1.1 }}>
             {contactOne.map((item, index) => (

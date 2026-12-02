@@ -3,7 +3,7 @@ import { applyResumeDesign } from "../../../utils/resumeDesign.js";
 import { getA4Height, paginateResumeDom } from "../../../utils/resumePaginate.js";
 
 /* Renders a template, lays it out on A4 sheets and marks page edges in the preview. */
-export default function PagedResume({ children, revision, designSettings, templateAccent, showGuides, onPageCountChange }) {
+export default function PagedResume({ children, revision, designSettings, colorDefaults, showGuides, onPageCountChange }) {
   const rootRef = useRef(null);
   const [assetsReady, setAssetsReady] = useState(0);
   const [guides, setGuides] = useState([]);
@@ -24,7 +24,7 @@ export default function PagedResume({ children, revision, designSettings, templa
     const root = rootRef.current;
     if (!root || !root.offsetWidth) return undefined;
 
-    applyResumeDesign(root, designSettings, templateAccent);
+    applyResumeDesign(root, designSettings, colorDefaults);
     const total = paginateResumeDom(root);
     onPageCountChange?.(total);
 

@@ -226,6 +226,7 @@ export default function AtsFriendlyResumeThreePreview({ data }) {
         >
           {fullName}
         </h1>
+        {data?.header?.headline ? <p style={{ margin: "5px 0 0", color: "#334155", fontSize: "16px", lineHeight: 1.25 }}>{data.header.headline}</p> : null}
         {contactLine ? (
           <p style={{ margin: "20px 0 0", color: TEXT, fontSize: "15px", lineHeight: 1.25 }}>
             {contactLine}

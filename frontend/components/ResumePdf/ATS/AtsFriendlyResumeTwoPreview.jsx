@@ -288,6 +288,7 @@ export default function AtsFriendlyResumeTwoPreview({ data }) {
     >
       <header style={{ marginBottom: "10px" }}>
         <HeaderName name={fullName} />
+        {data?.header?.headline ? <p style={{ margin: "5px 0 0", color: "#111111", fontSize: "13px", lineHeight: 1.25 }}>{data.header.headline}</p> : null}
         <p style={{ margin: "8px 0 0", color: BLACK, fontSize: "12px", lineHeight: 1.15 }}>
           {contactParts.join(" | ")}
           {link ? (

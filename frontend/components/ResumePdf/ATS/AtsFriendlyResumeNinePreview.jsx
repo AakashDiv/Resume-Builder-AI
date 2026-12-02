@@ -106,6 +106,7 @@ function Header({ data }) {
       <h1 style={{ margin: 0, color: INK, fontSize: "39px", fontWeight: 200, lineHeight: 1.05, letterSpacing: "-1px" }}>
         {first} {last ? <strong style={{ fontWeight: 800 }}>{last}</strong> : null}
       </h1>
+      {data?.header?.headline ? <p style={{ margin: "5px 0 0", color: "#3a3a3d", fontSize: "13px", lineHeight: 1.25 }}>{data.header.headline}</p> : null}
       {location ? (
         <p style={{ margin: "6px 0 0", color: "#9a9a9d", fontSize: "11px", fontStyle: "italic", lineHeight: 1.15 }}>
           {location}

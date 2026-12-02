@@ -102,6 +102,7 @@ function Header({ data }) {
         {fullName}
       </h1>
       {headline ? <p style={{ margin: "6px 0 0", color: BLUE, fontSize: "16px", lineHeight: 1.15 }}>{headline}</p> : null}
+      {data?.header?.location ? <p style={{ margin: "4px 0 0", color: MUTED, fontSize: "11px", lineHeight: 1.2 }}>{data.header.location}</p> : null}
       {contacts.length ? (
         <p style={{ margin: "9px 0 0", color: MUTED, fontSize: "11px", lineHeight: 1.2 }}>
           {contacts.map((item, index) => (

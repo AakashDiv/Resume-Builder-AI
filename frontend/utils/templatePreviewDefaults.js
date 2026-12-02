@@ -1,4 +1,4 @@
-import { resumeEngineTemplates } from "../components/resume-engine/templates/templateRegistry.js";
+import { getTemplateColorDefaults } from "./templateColors.js";
 
 export const A4_WIDTH_PX = 794;
 export const A4_HEIGHT_PX = 1123;
@@ -83,50 +83,9 @@ export const templatePreviewSampleData = {
   }
 };
 
-const TEMPLATE_COLOR_DEFAULTS = {
-  "creative-1": ["#626465", "#626465", "#626465", "#fbfbfa", "#66676a", "#66676a"],
-  "creative-2": ["#444a4d", "#444a4d", "#f4f4f4", "#ffffff", "#4a4f52", "#6b7280"],
-  "modern-professional-1": ["#303b4d", "#303b4d", "#e2e2e2", "#ffffff", "#313b4b", "#4b5563"],
-  "modern-professional-2": ["#173b5a", "#173b5a", "#ffffff", "#ffffff", "#20272b", "#555555"],
-  "modern-professional-3": ["#333c4c", "#333c4c", "#e4ebf3", "#ffffff", "#333c4c", "#737373"],
-  "modern-professional-4": ["#173d5a", "#173d5a", "#173d5a", "#ffffff", "#183c58", "#555555"],
-  "black-white-minimalist": ["#323b4c", "#323b4c", "#323b4c", "#ffffff", "#323846", "#747474"],
-  "white-black-modern-minimalist": ["#272929", "#272929", "#272929", "#ffffff", "#3d3d3d", "#737373"],
-  "ats-friendly-resume-1": ["#2e3d50", "#ffffff", "#ffffff", "#ffffff", "#2e3d50", "#475569"],
-  "ats-friendly-resume-2": ["#000000", "#ffffff", "#ffffff", "#ffffff", "#000000", "#111827"],
-  "ats-friendly-resume-3": ["#8055a2", "#ffffff", "#ffffff", "#ffffff", "#1e1e1e", "#334155"],
-  "ats-friendly-resume-4": ["#1674ea", "#ffffff", "#ffffff", "#ffffff", "#1f2430", "#4b5563"],
-  "ats-friendly-resume-5": ["#111111", "#ffffff", "#ffffff", "#ffffff", "#111111", "#4f4f4f"],
-  "ats-friendly-resume-6": ["#6366f1", "#ffffff", "#ffffff", "#ffffff", "#1d1d1f", "#555555"],
-  "ats-friendly-resume-7": ["#2562a0", "#d9edff", "#ffffff", "#ffffff", "#31343a", "#55575c"],
-  "ats-friendly-resume-8": ["#0f6890", "#ffffff", "#ffffff", "#ffffff", "#000000", "#374151"],
-  "ats-friendly-resume-9": ["#df3527", "#ffffff", "#ffffff", "#ffffff", "#3a3a3d", "#6f6f73"],
-  "ats-friendly-resume-10": ["#1557e6", "#ffffff", "#ffffff", "#ffffff", "#171717", "#5d5d5d"],
-  "professional-cv": ["#2d2d2d", "#2d2d2d", "#2d2d2d", "#ffffff", "#111827", "#4b5563"]
-};
-
 export function getTemplatePreviewDesignSettings(template) {
-  const templateId = String(template?.id || "");
-  const engineTemplate = resumeEngineTemplates[templateId] || resumeEngineTemplates["sharp-classic"];
-  const fallback = [
-    engineTemplate.colors.accent,
-    engineTemplate.colors.headerBg,
-    engineTemplate.colors.sidebar || "#f8fafc",
-    engineTemplate.colors.surface,
-    engineTemplate.colors.text,
-    engineTemplate.colors.muted
-  ];
-  const [accentColor, headerBgColor, sidebarBgColor, mainBgColor, primaryTextColor, mutedTextColor] =
-    TEMPLATE_COLOR_DEFAULTS[templateId] || fallback;
-
   return {
-    accentColor: template?.accent || accentColor,
-    headerBgColor,
-    sidebarBgColor,
-    mainBgColor,
-    primaryTextColor,
-    mutedTextColor,
-    inverseTextColor: "#ffffff",
+    ...getTemplateColorDefaults(template),
     fontStyle: "default",
     fontSize: 11,
     headingSize: 34,

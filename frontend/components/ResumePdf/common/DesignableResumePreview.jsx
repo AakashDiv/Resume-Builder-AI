@@ -1,4 +1,6 @@
 import PagedResume from "./PagedResume.jsx";
+import { adaptForTemplate } from "../../../utils/templateAdapter.js";
+import { getTemplateColorDefaults } from "../../../utils/templateColors.js";
 import ResumeRenderer from "../../resume-engine/ResumeRenderer.jsx";
 import AtsFriendlyResumeEightPreview from "../ATS/AtsFriendlyResumeEightPreview.jsx";
 import AtsFriendlyResumeFivePreview from "../ATS/AtsFriendlyResumeFivePreview.jsx";
@@ -58,12 +60,12 @@ export default function DesignableResumePreview({
       <PagedResume
         revision={[selectedTemplate.id, resumeData, designSettings]}
         designSettings={designSettings}
-        templateAccent={selectedTemplate.accent}
+        colorDefaults={getTemplateColorDefaults(selectedTemplate)}
         showGuides={mode === "preview" || mode === "print"}
         onPageCountChange={onPageCountChange}
       >
         <StandaloneComponent
-          data={resumeData}
+          data={adaptForTemplate(resumeData, selectedTemplate.id)}
           accentColor={designSettings?.accentColor || selectedTemplate?.accent}
           headerBgColor={designSettings?.headerBgColor}
           sidebarBgColor={designSettings?.sidebarBgColor || "#2d2d2d"}

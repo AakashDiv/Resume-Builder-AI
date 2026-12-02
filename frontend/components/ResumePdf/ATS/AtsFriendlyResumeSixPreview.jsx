@@ -293,6 +293,7 @@ function Page({ blocks, isFirstPage, contact }) {
           <h1 style={{ margin: 0, color: PURPLE, fontSize: "27px", fontWeight: 800, lineHeight: 1.08 }}>
             {contact.fullName}
           </h1>
+          {contact.headline ? <p style={{ margin: "5px 0 0", color: "#333333", fontSize: "14px", lineHeight: 1.25 }}>{contact.headline}</p> : null}
           {contact.firstLine.length ? (
             <p style={{ margin: "8px 0 0", color: "#555555", fontSize: "12px", lineHeight: 1.35 }}>
               {contact.firstLine.join("   ")}
@@ -339,6 +340,7 @@ export default function AtsFriendlyResumeSixPreview({ data }) {
 
   const contact = {
     fullName,
+    headline: data?.header?.headline || "",
     firstLine: [
       email && `Email ${email}`,
       phone && `Phone ${phone}`,

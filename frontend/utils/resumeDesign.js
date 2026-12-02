@@ -84,29 +84,59 @@ function applySpacing(page, settings) {
   }
 }
 
-function applyAccent(page, from, to) {
-  const source = toRgb(from);
-  const target = toRgb(to);
-  if (!source || !target || source === target) return;
-  const properties = ["color", "backgroundColor", "borderTopColor", "borderBottomColor", "borderLeftColor", "borderRightColor"];
-  const changes = [];
+const TEXT = ["color"];
+const BACKGROUND = ["backgroundColor"];
+const BORDERS = ["borderTopColor", "borderBottomColor", "borderLeftColor", "borderRightColor"];
+
+/* Which painted properties each colour setting is allowed to change. */
+const COLOR_ROLES = {
+  accentColor: [...TEXT, ...BACKGROUND, ...BORDERS],
+  headerBgColor: BACKGROUND,
+  sidebarBgColor: BACKGROUND,
+  mainBgColor: BACKGROUND,
+  primaryTextColor: [...TEXT, ...BORDERS],
+  mutedTextColor: TEXT,
+  inverseTextColor: TEXT
+};
+
+function applyColors(page, defaults, settings) {
+  const swaps = Object.entries(COLOR_ROLES)
+    .map(([role, properties]) => ({ properties, from: toRgb(defaults?.[role]), to: toRgb(settings[role]) }))
+    .filter((swap) => swap.from && swap.to && swap.from !== swap.to);
+  if (!swaps.length) return;
+
+  // Collect first, then paint, so one swap never feeds another.
+  const changes = new Map();
   [page, ...page.querySelectorAll("*")].forEach((el) => {
     const style = window.getComputedStyle(el);
-    properties.forEach((property) => {
-      if (style[property] === source) changes.push([el, property]);
+    swaps.forEach(({ properties, from, to }) => {
+      properties.forEach((property) => {
+        if (style[property] !== from) return;
+        if (!changes.has(el)) changes.set(el, {});
+        changes.get(el)[property] ??= to;
+      });
     });
+    // sidebars drawn as a gradient on the sheet itself
+    if (style.backgroundImage.includes("gradient")) {
+      let image = style.backgroundImage;
+      swaps.filter((swap) => swap.properties === BACKGROUND).forEach(({ from, to }) => { image = image.split(from).join(to); });
+      if (image !== style.backgroundImage) {
+        if (!changes.has(el)) changes.set(el, {});
+        changes.get(el).backgroundImage = image;
+      }
+    }
   });
-  changes.forEach(([el, property]) => { el.style[property] = target; });
+  changes.forEach((values, el) => Object.assign(el.style, values));
 }
 
-export function applyResumeDesign(root, designSettings, templateAccent) {
+export function applyResumeDesign(root, designSettings, colorDefaults) {
   if (!root || !designSettings) return;
   const settings = { ...DESIGN_DEFAULTS };
   Object.keys(DESIGN_DEFAULTS).forEach((key) => {
     if (designSettings[key] !== undefined) settings[key] = designSettings[key];
   });
   root.querySelectorAll("[data-resume-page='true']").forEach((page) => {
-    applyAccent(page, templateAccent, designSettings.accentColor);
+    applyColors(page, colorDefaults, designSettings);
     applyType(page, settings);
     applySpacing(page, settings);
   });

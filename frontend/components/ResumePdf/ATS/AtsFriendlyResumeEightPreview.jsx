@@ -104,6 +104,7 @@ function Header({ data }) {
       <h1 style={{ margin: 0, color: INK, fontSize: "31px", fontWeight: 400, lineHeight: 1.05, letterSpacing: "3px", textTransform: "uppercase" }}>
         {fullName}
       </h1>
+      {data?.header?.headline ? <p style={{ margin: "5px 0 0", color: "#374151", fontSize: "14px", lineHeight: 1.25 }}>{data.header.headline}</p> : null}
       {location ? <p style={{ margin: "3px 0 0", color: INK, fontSize: "13px", fontWeight: 800, lineHeight: 1.1 }}>{location}</p> : null}
       {contacts.length ? (
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(3, contacts.length)}, 1fr)`, gap: "12px", marginTop: "13px", color: LINK, fontSize: "12px" }}>
