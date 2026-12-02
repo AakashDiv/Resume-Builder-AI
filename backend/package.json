@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
+    "test": "node --test --test-concurrency=1 tests/api.test.js",
     "smoke:embedding": "node scripts/smokeEmbeddingModule.js",
     "smoke:jsearch": "node scripts/smokeJSearch.js",
     "smoke:match": "node scripts/smokeMatchModule.js",

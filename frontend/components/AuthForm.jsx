@@ -24,6 +24,12 @@ export default function AuthForm({ isSignup, form, onChange, onSubmit, loading, 
           className="input-dark" placeholder="••••••••" />
       </div>
 
+      {!isSignup ? (
+        <p style={{ margin: "-8px 0 0", textAlign: "right", fontSize: 12 }}>
+          <Link to="/forgot-password" style={{ color: "var(--cyan)", fontWeight: 700, textDecoration: "none" }}>Forgot password?</Link>
+        </p>
+      ) : null}
+
       {error ? (
         <div style={{
           background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.25)",

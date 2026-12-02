@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { exportResumePdf } from "../utils/resumeExport.js";
 import { readPendingApply } from "../services/pendingApply.js";
-import { getTemplateColorDefaults } from "../utils/templateColors.js";
+import { getTemplateColorDefaults, isColorSettingUsed } from "../utils/templateColors.js";
 import SavedResumesModal from "../components/SavedResumesModal.jsx";
 import { isAuthenticated } from "../services/authStorage.js";
 import { clearPendingDesign, readPendingDesign, saveCurrentResume } from "../services/savedResumeApi.js";
@@ -42,7 +42,7 @@ import {
   estimateResumePageCount,
   normalizeResumeForPdf
 } from "../utils/resumePdfQuality.js";
-import { fetchResumeSuggestions } from "../services/resumeApi.js";
+import { enhanceText, fetchResumeSuggestions } from "../services/resumeApi.js";
 
 const steps = [
   { key: "header", label: "Header", icon: FaUser },
@@ -124,6 +124,12 @@ const SUMMARY_LIBRARY = [
     text:
       "Organized professional with a strong track record in process improvements, stakeholder coordination, and mentoring team members to deliver high-quality outcomes on schedule."
   }
+];
+const FIT_STEPS = [
+  { fontSize: 10.5, sectionSpacing: 15, paragraphSpacing: 6, lineSpacing: 1.35 },
+  { fontSize: 10, sectionSpacing: 13, paragraphSpacing: 4, lineSpacing: 1.3, headingSize: 30 },
+  { fontSize: 9.5, sectionSpacing: 11, paragraphSpacing: 3, lineSpacing: 1.22, headingSize: 28 },
+  { fontSize: 9, sectionSpacing: 10, paragraphSpacing: 2, lineSpacing: 1.15, headingSize: 26 }
 ];
 const FONT_STYLE_OPTIONS = [
   { label: "Template default", value: "default" },
@@ -594,6 +600,7 @@ export default function ResumeBuilderPage() {
   const [previewContentHeight, setPreviewContentHeight] = useState(A4_HEIGHT_PX);
   const [estimatedPages, setEstimatedPages] = useState(1);
   const [saveNotice, setSaveNotice] = useState("");
+  const [fit, setFit] = useState(null);
   const [saving, setSaving] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [handedOver] = useState(readPendingDesign);
@@ -792,6 +799,28 @@ export default function ResumeBuilderPage() {
     loadDraft(DEMO_RESUME_DATA);
     setActiveStep("finalize");
   }
+
+  /* Tightens the layout one step at a time until the resume fits a single sheet. */
+  useEffect(() => {
+    if (!fit) return undefined;
+    const timer = window.setTimeout(() => {
+      const sheet = pdfRef.current?.querySelector("[data-resume-page='true']");
+      if (sheet && sheet.offsetHeight < sheet.offsetWidth * 1.5) {
+        setFit(null);
+        showNotice("Your resume now fits on one page.");
+      } else if (fit.step < FIT_STEPS.length) {
+        setDesignSettings((prev) => ({ ...prev, ...FIT_STEPS[fit.step] }));
+        setFit({ ...fit, step: fit.step + 1 });
+      } else {
+        setDesignSettings(fit.original);
+        setFit(null);
+        showNotice("There is too much content for one readable page. Shorten some bullets and try again.");
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [fit]);
+
+  const fitToOnePage = () => setFit({ step: 0, original: designSettings });
 
   function showNotice(message) {
     setSaveNotice(message);
@@ -1043,6 +1072,8 @@ export default function ResumeBuilderPage() {
             downloadPdf,
             downloading,
             openPreview: () => setIsPreviewOpen(true),
+            fitToOnePage,
+            fitting: Boolean(fit),
             resumeData,
             previewData: resumeForRender,
             qualityReport
@@ -1085,7 +1116,11 @@ export default function ResumeBuilderPage() {
         </div>
         <div className="premium-page-indicator print:hidden">
           <span>Page 1</span>
-          {estimatedPages > 1 ? <span>Multi-page export ready</span> : <span>Single-page target</span>}
+          {estimatedPages > 1 ? (
+            <button type="button" onClick={fitToOnePage} disabled={Boolean(fit)} className="font-bold text-blue-600 disabled:opacity-60">
+              {fit ? "Fitting..." : "Fit to 1 page"}
+            </button>
+          ) : <span>Single-page target</span>}
         </div>
         <div ref={previewViewportRef} className="premium-preview-viewport">
           <div style={{ width: `${A4_WIDTH_PX * effectivePreviewScale}px`, height: `${previewContentHeight * effectivePreviewScale}px`, overflow: "hidden" }}>
@@ -1272,7 +1307,7 @@ function renderStepForm(step, data, actions) {
                   { key: "headerBgColor", label: "Header BG", fallback: "#1e2d3d" },
                   { key: "sidebarBgColor", label: "Sidebar BG", fallback: "#f4f6f8" },
                   { key: "mainBgColor", label: "Main BG", fallback: "#ffffff" }
-                ].map((item) => (
+                ].filter((item) => isColorSettingUsed(actions.selectedTemplate.id, item.key)).map((item) => (
                   <div key={item.key} className="mt-3">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">{item.label}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -1313,7 +1348,7 @@ function renderStepForm(step, data, actions) {
                   { key: "primaryTextColor", label: "Primary Text", fallback: "#1e2d3d" },
                   { key: "mutedTextColor", label: "Muted Text", fallback: "#6b7a8d" },
                   { key: "inverseTextColor", label: "Inverse Text", fallback: "#ffffff" }
-                ].map((item) => (
+                ].filter((item) => isColorSettingUsed(actions.selectedTemplate.id, item.key)).map((item) => (
                   <div key={item.key} className="mt-3">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">{item.label}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -1803,6 +1838,11 @@ function FinalizeReviewPanel({ data, actions }) {
             <FaChevronRight />
           </button>
           <strong>{pageCount > 1 ? "Multi-page ready" : "Single page preview"}</strong>
+          {pageCount > 1 ? (
+            <button type="button" onClick={actions.fitToOnePage} disabled={actions.fitting} className="!w-auto px-3">
+              {actions.fitting ? "Fitting..." : "Fit to 1 page"}
+            </button>
+          ) : null}
         </div>
 
         <div ref={finalizeCanvasRef} className="premium-finalize-preview-canvas">
@@ -3242,6 +3282,25 @@ function RichTextEditor({ value, onChange, placeholder = "", mode = "paragraph",
     onChange(isEmptyRichHtml(html) ? "" : html);
   }
 
+  const [suggestion, setSuggestion] = useState("");
+  const [enhancing, setEnhancing] = useState(false);
+  const [enhanceError, setEnhanceError] = useState("");
+
+  async function handleEnhance() {
+    const current = extractPlainText(value).trim();
+    setEnhanceError("");
+    setSuggestion("");
+    if (!isAuthenticated()) return setEnhanceError("Log in to use AI.");
+    setEnhancing(true);
+    try {
+      setSuggestion((await enhanceText(current, mode === "bullets" ? "bullets" : "summary")).text);
+    } catch (error) {
+      setEnhanceError(error?.response?.status === 403 ? "AI rewriting is a Pro feature." : error?.response?.data?.message || "Could not reach the AI service.");
+    } finally {
+      setEnhancing(false);
+    }
+  }
+
   function handleBlur() {
     const editor = quillRef.current?.getEditor();
     if (!editor) return;
@@ -3262,14 +3321,27 @@ function RichTextEditor({ value, onChange, placeholder = "", mode = "paragraph",
         placeholder={placeholder}
       />
       {showEnhance ? (
-        <button
-          type="button"
-          disabled
-          className="mt-2 rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500"
-          title="Enhance with AI (coming soon)"
-        >
-          Enhance with AI
-        </button>
+        <div className="mt-2 space-y-2">
+          <button
+            type="button"
+            onClick={handleEnhance}
+            disabled={enhancing}
+            className="rounded-full border border-blue-400 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 disabled:opacity-60"
+          >
+            {enhancing ? "Rewriting..." : "Enhance with AI"}
+          </button>
+          {enhanceError ? <p role="alert" className="text-xs text-amber-700">{enhanceError}</p> : null}
+          {suggestion ? (
+            <div className="rounded-lg border border-blue-300 bg-white p-3">
+              <p className="whitespace-pre-wrap text-sm text-slate-800">{suggestion}</p>
+              <p className="mt-1 text-xs text-slate-500">Check every claim before using it.</p>
+              <div className="mt-2 flex gap-2">
+                <button type="button" onClick={() => { onChange(normalizeRichValue(escapeHtml(suggestion).includes("<") ? escapeHtml(suggestion) : suggestion, mode)); setSuggestion(""); }} className="builder-action-badge is-add">Use this</button>
+                <button type="button" onClick={() => setSuggestion("")} className="builder-action-badge is-remove">Discard</button>
+              </div>
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

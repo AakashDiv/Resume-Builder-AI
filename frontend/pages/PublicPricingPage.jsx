@@ -64,7 +64,7 @@ export default function PublicPricingPage() {
 
       {/* Plans */}
       <section style={{ padding: "0 24px 80px" }}>
-        <div style={{ maxWidth: 860, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+        <div className="pricing-grid" style={{ maxWidth: 860, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
 
           {/* Free */}
           <div style={{

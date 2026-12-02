@@ -264,3 +264,22 @@ export function getTemplateColorDefaults(template) {
     inverseTextColor: "#ffffff"
   };
 }
+
+/* Settings with nothing to paint in a given design; their pickers are not shown. */
+const NO_AREA = {
+  headerBgColor: [1, 2, 3, 4, 5, 6, 8, 9, 10],
+  sidebarBgColor: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  inverseTextColor: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  mutedTextColor: [1, 2, 5]
+};
+const ALSO_UNUSED = {
+  "modern-professional-2": ["inverseTextColor"],
+  "modern-professional-5": ["sidebarBgColor"],
+  "creative-2": ["mutedTextColor"]
+};
+
+export function isColorSettingUsed(templateId, key) {
+  const number = Number(String(templateId).match(/^ats-friendly-resume-(\d+)$/)?.[1]);
+  if (number) return !NO_AREA[key]?.includes(number);
+  return !ALSO_UNUSED[templateId]?.includes(key);
+}

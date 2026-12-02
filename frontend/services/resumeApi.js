@@ -48,3 +48,8 @@ export async function parseResumeUpload(file) {
 
   return data;
 }
+
+export async function enhanceText(text, kind) {
+  const { data } = await api.post("/resume/enhance", { text, kind });
+  return data;
+}

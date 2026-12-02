@@ -3,6 +3,10 @@ import { Router } from "express";
 import { generateCoverLetter, generateResume, getResumeSuggestions, improveResume, parseResume, scoreResume, tailorResume } from "../controllers/resume.controller.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import requireProPlan from "../middleware/requireProPlan.js";
+import { validationResult } from "express-validator";
+import { enhanceText } from "../services/resumeEnhance.service.js";
+import ApiError from "../utils/ApiError.js";
+import asyncHandler from "../utils/asyncHandler.js";
 import uploadResume from "../middleware/uploadResume.js";
 import uploadResumeParser from "../middleware/uploadResumeParser.js";
 
@@ -80,6 +84,21 @@ router.post(
     body("resumeSkills").optional().isArray({ max: 50 }).withMessage("resumeSkills must be a list")
   ],
   generateCoverLetter
+);
+
+router.post(
+  "/enhance",
+  authMiddleware,
+  requireProPlan,
+  [
+    body("text").isString().trim().isLength({ min: 20, max: 5000 }).withMessage("Write at least 20 characters first (5000 at most)"),
+    body("kind").optional().isIn(["summary", "bullets"]).withMessage("kind must be summary or bullets")
+  ],
+  asyncHandler(async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) throw new ApiError(400, errors.array()[0].msg);
+    res.json(await enhanceText(req.body));
+  })
 );
 
 export default router;

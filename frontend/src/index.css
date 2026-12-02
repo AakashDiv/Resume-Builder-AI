@@ -13511,3 +13511,61 @@ textarea:not(.input-dark)::placeholder {
 .premium-builder .premium-editor-panel .builder-action-badge.is-edit { color: #4f46e5 !important; border-color: rgba(79, 70, 229, 0.45) !important; opacity: 1; }
 .premium-builder .premium-editor-panel .builder-action-badge.is-add { color: #0e7490 !important; border-color: rgba(14, 116, 144, 0.45) !important; }
 .premium-builder .premium-editor-panel .builder-action-badge:disabled { opacity: 0.45; }
+
+/* Resume builder keeps its light palette when the app is in dark mode */
+.premium-builder,
+.builder-modal {
+  --nh-bg: #F6F8FC;
+  --nh-surface: #FFFFFF;
+  --nh-raised: #EEF3FA;
+  --nh-overlay: #E8EEF7;
+  --nh-b1: rgba(15,23,42,0.05);
+  --nh-b2: rgba(15,23,42,0.09);
+  --nh-b3: rgba(15,23,42,0.16);
+  --nh-b4: rgba(14,165,200,0.34);
+  --nh-teal: #06B6D4;
+  --nh-teal-dark: #0891B2;
+  --nh-teal-grad: linear-gradient(135deg,#2563EB,#1d4ed8);
+  --nh-ai-blue: #5B6EF5;
+  --nh-ai-violet: #8B5CF6;
+  --nh-ai-grad: linear-gradient(135deg,#5B6EF5,#8B5CF6);
+  --nh-green: #22C55E;
+  --nh-amber: #F59E0B;
+  --nh-red: #EF4444;
+  --nh-tx1: #111827;
+  --nh-tx2: #536179;
+  --nh-tx3: #8A96AB;
+  color: #0f172a;
+}
+
+/* Dark theme: readable form fields outside the builder */
+.app26-shell.theme-dark main :not(.premium-builder) > label > input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+.app26-shell.theme-dark main :not(.premium-builder) > label > textarea,
+.app26-shell.theme-dark main textarea[name] {
+  background: #020617 !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+
+/* Phones and small tablets */
+@media (max-width: 900px) {
+  .app26-shell main [style*="grid-template-columns"],
+  .app26-shell main [style*="grid-template-columns"] > * { min-width: 0; }
+  .app26-shell main [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+  .app26-shell main .premium-builder [style*="grid-template-columns"] { grid-template-columns: revert-layer; }
+  .app26-shell main table { display: block; overflow-x: auto; }
+}
+/* Small screens: stat tiles in pairs, nothing stuck half way down, tidy builder buttons */
+@media (max-width: 900px) {
+  .app26-shell main [style*="repeat(4"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .app26-shell main [style*="position: sticky"] { position: static !important; }
+}
+@media (max-width: 620px) {
+  .premium-builder .premium-toolbar { display: grid !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .premium-builder .premium-toolbar > button { justify-content: center; width: 100%; }
+  .premium-builder .premium-toolbar > .premium-primary-button { grid-column: 1 / -1; }
+  .premium-builder .premium-action-title-row { width: 100%; }
+  .premium-builder .premium-nav-footer { gap: 6px; padding: 8px 10px !important; }
+  .premium-builder .premium-nav-footer button { padding-inline: 10px !important; font-size: 12px !important; white-space: nowrap; }
+  .premium-builder .premium-nav-footer span { font-size: 11px; white-space: nowrap; }
+}

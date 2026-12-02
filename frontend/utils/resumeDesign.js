@@ -101,6 +101,8 @@ const COLOR_ROLES = {
 
 function applyColors(page, defaults, settings) {
   const swaps = Object.entries(COLOR_ROLES)
+    // A header or sidebar that starts in the page colour is not a separate area of this design.
+    .filter(([role]) => !(role === "headerBgColor" || role === "sidebarBgColor") || defaults?.[role] !== defaults?.mainBgColor)
     .map(([role, properties]) => ({ properties, from: toRgb(defaults?.[role]), to: toRgb(settings[role]) }))
     .filter((swap) => swap.from && swap.to && swap.from !== swap.to);
   if (!swaps.length) return;

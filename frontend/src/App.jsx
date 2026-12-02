@@ -1,38 +1,46 @@
+import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import SignupPage from "../pages/SignupPage.jsx";
-import LoginPage from "../pages/LoginPage.jsx";
 import HomePage from "../pages/HomePage.jsx";
-import TemplatesPage from "../pages/TemplatesPage.jsx";
-import PublicPricingPage from "../pages/PublicPricingPage.jsx";
-import JobSearchPage from "../pages/JobSearchPage.jsx";
-import DashboardPage from "../pages/DashboardPage.jsx";
-import ResumeBuilderPage from "../pages/ResumeBuilderPage.jsx";
-import ImproveResumePage from "../pages/ImproveResumePage.jsx";
-import AtsScorePage from "../pages/AtsScorePage.jsx";
-import TailorResumePage from "../pages/TailorResumePage.jsx";
-import CoverLetterPage from "../pages/CoverLetterPage.jsx";
-import SubscriptionPage from "../pages/SubscriptionPage.jsx";
-import ProfilePage from "../pages/ProfilePage.jsx";
-import ApplicationsPage from "../pages/ApplicationsPage.jsx";
-import BlogListPage from "../pages/BlogListPage.jsx";
-import BlogDetailPage from "../pages/BlogDetailPage.jsx";
-import AdminBlogsPage from "../pages/AdminBlogsPage.jsx";
-import AdminBlogEditorPage from "../pages/AdminBlogEditorPage.jsx";
-import StaticInfoPage from "../pages/StaticInfoPage.jsx";
 import ProtectedRoute from "../layout/ProtectedRoute.jsx";
 import PublicRoute from "../layout/PublicRoute.jsx";
 import AppShell from "../layout/AppShell.jsx";
 import MarketingLayout from "../layout/MarketingLayout.jsx";
 import AdminLayout from "../layout/AdminLayout.jsx";
 import AdminProtectedRoute from "../layout/AdminProtectedRoute.jsx";
-import AdminLoginPage from "../pages/admin/AdminLoginPage.jsx";
-import AdminDashboardPage from "../pages/admin/AdminDashboardPage.jsx";
-import ApplyReviewPage from "../pages/ApplyReviewPage.jsx";
-import AdminBlogsListPage from "../pages/admin/AdminBlogsListPage.jsx";
-import AdminBlogEditorPageNew from "../pages/admin/AdminBlogEditorPage.jsx";
-import AdminMediaPage from "../pages/admin/AdminMediaPage.jsx";
-import AdminCategoriesPage from "../pages/admin/AdminCategoriesPage.jsx";
-import AdminSettingsPage from "../pages/admin/AdminSettingsPage.jsx";
+
+// Each page is downloaded only when it is first opened.
+const SignupPage = lazy(() => import("../pages/SignupPage.jsx"));
+const LoginPage = lazy(() => import("../pages/LoginPage.jsx"));
+const TemplatesPage = lazy(() => import("../pages/TemplatesPage.jsx"));
+const PublicPricingPage = lazy(() => import("../pages/PublicPricingPage.jsx"));
+const JobSearchPage = lazy(() => import("../pages/JobSearchPage.jsx"));
+const DashboardPage = lazy(() => import("../pages/DashboardPage.jsx"));
+const ResumeBuilderPage = lazy(() => import("../pages/ResumeBuilderPage.jsx"));
+const ImproveResumePage = lazy(() => import("../pages/ImproveResumePage.jsx"));
+const AtsScorePage = lazy(() => import("../pages/AtsScorePage.jsx"));
+const TailorResumePage = lazy(() => import("../pages/TailorResumePage.jsx"));
+const CoverLetterPage = lazy(() => import("../pages/CoverLetterPage.jsx"));
+const SubscriptionPage = lazy(() => import("../pages/SubscriptionPage.jsx"));
+const ProfilePage = lazy(() => import("../pages/ProfilePage.jsx"));
+const ApplicationsPage = lazy(() => import("../pages/ApplicationsPage.jsx"));
+const BlogListPage = lazy(() => import("../pages/BlogListPage.jsx"));
+const BlogDetailPage = lazy(() => import("../pages/BlogDetailPage.jsx"));
+const AdminBlogsPage = lazy(() => import("../pages/AdminBlogsPage.jsx"));
+const AdminBlogEditorPage = lazy(() => import("../pages/AdminBlogEditorPage.jsx"));
+const StaticInfoPage = lazy(() => import("../pages/StaticInfoPage.jsx"));
+const AdminLoginPage = lazy(() => import("../pages/admin/AdminLoginPage.jsx"));
+const AdminDashboardPage = lazy(() => import("../pages/admin/AdminDashboardPage.jsx"));
+const ApplyReviewPage = lazy(() => import("../pages/ApplyReviewPage.jsx"));
+const AdminBlogsListPage = lazy(() => import("../pages/admin/AdminBlogsListPage.jsx"));
+const AdminBlogEditorPageNew = lazy(() => import("../pages/admin/AdminBlogEditorPage.jsx"));
+const AdminMediaPage = lazy(() => import("../pages/admin/AdminMediaPage.jsx"));
+const AdminCategoriesPage = lazy(() => import("../pages/admin/AdminCategoriesPage.jsx"));
+const AdminSettingsPage = lazy(() => import("../pages/admin/AdminSettingsPage.jsx"));
+
+const ForgotPasswordPage = lazy(() => import("../pages/PasswordPages.jsx").then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import("../pages/PasswordPages.jsx").then((m) => ({ default: m.ResetPasswordPage })));
+
+const FeaturesPage = lazy(() => import("../pages/FeaturesPage.jsx"));
 
 const appRoutes = [
   { path: "dashboard", element: <DashboardPage /> },
@@ -53,9 +61,11 @@ const appRoutes = [
 
 export default function App() {
   return (
+    <Suspense fallback={<p role="status" style={{ padding: 48, textAlign: "center" }}>Loading...</p>}>
     <Routes>
       <Route path="/" element={<MarketingLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="features" element={<FeaturesPage />} />
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="pricing" element={<PublicPricingPage />} />
         <Route path="enterprise" element={<PublicPricingPage />} />
@@ -85,6 +95,8 @@ export default function App() {
           </PublicRoute>
         }
       />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         path="/app"
         element={
@@ -122,5 +134,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }

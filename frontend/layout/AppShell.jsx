@@ -84,6 +84,14 @@ export default function AppShell() {
     };
   }, [location.pathname]);
 
+  const [isWide, setIsWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsWide(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
   const currentTitle = useMemo(() => titleByPath[location.pathname] || (location.pathname === "/app/apply" ? "Apply" : "Dashboard"), [location.pathname]);
 
   function handleLogout() {
@@ -98,14 +106,15 @@ export default function AppShell() {
 
       {/* ── Sidebar ── */}
       <aside style={{
-        position: sidebarOpen ? "fixed" : "sticky",
-        top: 0, left: sidebarOpen ? 0 : undefined,
+        position: isWide ? "sticky" : "fixed",
+        top: 0, left: 0,
+        visibility: isWide || sidebarOpen ? "visible" : "hidden",
         height: "100vh", width: 240, flexShrink: 0,
         background: "var(--bg-card)", borderRight: "1px solid var(--border)",
         display: "flex", flexDirection: "column", padding: "20px 12px",
         zIndex: 40, overflowY: "auto",
-        transform: sidebarOpen || window.innerWidth >= 1024 ? "translateX(0)" : "translateX(-100%)",
-        transition: "transform 0.2s ease",
+        transform: isWide || sidebarOpen ? "translateX(0)" : "translateX(-100%)",
+        transition: "transform 0.2s ease, visibility 0.2s",
       }}>
 
         {/* Logo */}
@@ -190,7 +199,7 @@ export default function AppShell() {
       </aside>
 
       {/* Overlay for mobile */}
-      {sidebarOpen && (
+      {sidebarOpen && !isWide && (
         <button
           onClick={() => setSidebarOpen(false)}
           style={{
@@ -213,11 +222,14 @@ export default function AppShell() {
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <button
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={sidebarOpen}
               onClick={() => setSidebarOpen(prev => !prev)}
               style={{
                 background: "var(--bg-card)", border: "1px solid var(--border)",
                 color: "var(--t2)", borderRadius: 8, padding: "6px 10px",
-                fontSize: 12, cursor: "pointer", display: "none"
+                fontSize: 14, cursor: "pointer", display: isWide ? "none" : "block"
               }}
             >☰</button>
             <h2 style={{ fontSize: 16, fontWeight: 700, fontFamily: "Inter, Manrope, sans-serif" }}>
@@ -243,7 +255,7 @@ export default function AppShell() {
           </div>
         </header>
 
-        <main style={{ flex: 1, padding: "24px 24px", overflowY: "auto" }}>
+        <main style={{ flex: 1, padding: isWide ? "24px" : "14px 12px", overflowY: "auto", minWidth: 0 }}>
           <Outlet />
         </main>
       </div>

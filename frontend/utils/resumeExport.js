@@ -27,7 +27,8 @@ function addTextLayer(pdf, pageNode, pageIndex, ptPerPx) {
         pdf.setFontSize(fontPx * ptPerPx);
         const natural = pdf.getTextWidth(text);
         const wanted = (line.right - line.left) * ptPerPx;
-        pdf.text(text, line.left * ptPerPx, (y - pageIndex * pageHeight) * ptPerPx, {
+        // The trailing space keeps neighbouring pieces from being read as one word.
+        pdf.text(`${text} `, line.left * ptPerPx, (y - pageIndex * pageHeight) * ptPerPx, {
           baseline: "middle",
           renderingMode: "invisible",
           horizontalScale: natural ? wanted / natural : 1

@@ -2,12 +2,19 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { isAuthenticated } from "../services/authStorage.js";
 import { DEFAULT_HOMEPAGE_TEMPLATE, HOMEPAGE_TEMPLATES } from "../data/homepageTemplates.js";
+import "./MarketingLayout.css";
 
 const navItems = [
-  { label: "Features",  to: "/#features" },
+  { label: "Features",  to: "/features" },
   { label: "Templates", to: "/templates" },
   { label: "Blog",      to: "/blog" },
   { label: "Pricing",   to: "/pricing" },
+];
+
+const footerColumns = [
+  { title: "Product", links: [["Resume Builder", "/builder"], ["Templates", "/templates"], ["ATS Score", "/app/ats-score"], ["Job Search", "/app/job-search"]] },
+  { title: "Pro Features", links: [["AI Improve", "/app/improve-resume"], ["Tailor Resume", "/app/tailor-resume"], ["Cover Letter", "/app/cover-letter"], ["Application Tracker", "/app/applications"]] },
+  { title: "Company", links: [["Blog", "/blog"], ["Pricing", "/pricing"], ["Privacy Policy", "/privacy-policy"], ["Terms", "/terms"], ["Contact", "/contact"]] }
 ];
 
 export default function MarketingLayout() {
@@ -28,6 +35,38 @@ export default function MarketingLayout() {
     localStorage.setItem("resume_builder_theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [location.pathname, location.search]);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (event) => event.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  const homepageSelect = (
+    <select
+      value={selectedHomepage}
+      onChange={handleHomepageChange}
+      aria-label="Select homepage template"
+      title="Select homepage template"
+      className={`site-select${location.pathname === "/" ? " is-home" : ""}`}
+    >
+      {HOMEPAGE_TEMPLATES.map((template) => (
+        <option key={template.id} value={template.id}>{template.label}</option>
+      ))}
+    </select>
+  );
+
+  const authButtons = authed ? (
+    <button type="button" onClick={() => navigate("/app/dashboard")} className="btn-primary site-btn">Dashboard →</button>
+  ) : (
+    <>
+      <button type="button" onClick={() => navigate("/login")} className="btn-outline site-btn site-login">Log In</button>
+      <button type="button" onClick={() => navigate("/signup")} className="btn-cta site-btn site-signup">Get Started Free</button>
+    </>
+  );
+
   function handleHomepageChange(event) {
     const nextTemplate = event.target.value;
     localStorage.setItem("selected_homepage_template", nextTemplate);
@@ -38,68 +77,21 @@ export default function MarketingLayout() {
     <div className={`site-shell ${darkMode ? "theme-dark" : "theme-light"}`} style={{ background: "var(--bg)", color: "var(--t1)", minHeight: "100vh" }}>
 
       {/* ── Navbar ── */}
-      <header style={{
-        position: "sticky", top: 0, zIndex: 50,
-        background: "var(--shell-header-bg)", backdropFilter: "blur(20px)",
-        borderBottom: "1px solid var(--border)"
-      }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px",
-          display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
-
-          {/* Logo */}
-          <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{
-              width: 36, height: 36, borderRadius: 10,
-              background: "var(--brand-grad)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 16, fontWeight: 800, color: "#fff", fontFamily: "Inter, Manrope, sans-serif"
-            }}>N</div>
-            <span style={{ fontSize: 18, fontWeight: 700, fontFamily: "Inter, Manrope, sans-serif", color: "var(--t1)" }}>
-              NightHire<span style={{ color: "var(--cyan)" }}>.</span>ai
-            </span>
+      <header className="site-header">
+        <div className="site-nav">
+          <Link to="/" className="site-logo">
+            <span className="site-logo-mark">N</span>
+            <span className="site-logo-name">NightHire<em>.</em>ai</span>
           </Link>
 
-          {/* Nav links */}
-          <nav style={{ display: "flex", alignItems: "center", gap: 32 }}>
-            <select
-              value={selectedHomepage}
-              onChange={handleHomepageChange}
-              aria-label="Select homepage template"
-              title="Select homepage template"
-              style={{
-                width: 126,
-                minHeight: 34,
-                borderRadius: 10,
-                border: "1px solid var(--border2)",
-                background: location.pathname === "/" ? "rgba(34,211,238,0.08)" : "var(--bg-card2)",
-                color: "var(--t1)",
-                padding: "0 10px",
-                fontSize: 13,
-                fontWeight: 700,
-                fontFamily: "Inter, Manrope, sans-serif",
-                outline: "none",
-                cursor: "pointer"
-              }}
-            >
-              {HOMEPAGE_TEMPLATES.map((template) => (
-                <option key={template.id} value={template.id}>
-                  {template.label}
-                </option>
-              ))}
-            </select>
-            {navItems.map(item => (
-              <NavLink key={item.label} to={item.to} style={{ textDecoration: "none",
-                fontSize: 14, fontWeight: 500, color: "var(--t2)",
-                transition: "color 0.15s" }}
-                onMouseEnter={e => e.target.style.color = "var(--t1)"}
-                onMouseLeave={e => e.target.style.color = "var(--t2)"}>
-                {item.label}
-              </NavLink>
+          <nav className="site-links" aria-label="Main">
+            {homepageSelect}
+            {navItems.map((item) => (
+              <NavLink key={item.label} to={item.to} className={({ isActive }) => (isActive ? "is-active" : "")}>{item.label}</NavLink>
             ))}
           </nav>
 
-          {/* Auth buttons */}
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="site-actions">
             <button
               type="button"
               onClick={() => setDarkMode((prev) => !prev)}
@@ -109,74 +101,60 @@ export default function MarketingLayout() {
             >
               {darkMode ? "Light" : "Dark"}
             </button>
-            {authed ? (
-              <button onClick={() => navigate("/app/dashboard")} className="btn-primary" style={{ padding: "8px 18px", fontSize: 13 }}>
-                Dashboard →
-              </button>
-            ) : (
-              <>
-                <button onClick={() => navigate("/login")} className="btn-outline" style={{ padding: "8px 16px", fontSize: 13 }}>
-                  Log In
-                </button>
-                <button onClick={() => navigate("/signup")} className="btn-cta" style={{ padding: "8px 18px", fontSize: 13 }}>
-                  Get Started Free
-                </button>
-              </>
-            )}
+            <div className="site-auth">{authButtons}</div>
+            <button
+              type="button"
+              className={`site-burger${menuOpen ? " is-open" : ""}`}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span /><span /><span />
+            </button>
           </div>
         </div>
+
+        {menuOpen ? (
+          <>
+            <div className="site-menu-backdrop" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+            <div id="site-menu" className="site-menu">
+              <nav aria-label="Mobile">
+                {navItems.map((item) => (
+                  <NavLink key={item.label} to={item.to} className={({ isActive }) => (isActive ? "is-active" : "")}>{item.label}<span aria-hidden="true">→</span></NavLink>
+                ))}
+              </nav>
+              <label className="site-menu-field">Homepage style{homepageSelect}</label>
+              <div className="site-menu-auth">{authButtons}</div>
+            </div>
+          </>
+        ) : null}
       </header>
 
       <main><Outlet /></main>
 
       {/* ── Footer ── */}
-      <footer style={{ borderTop: "1px solid var(--border)", marginTop: 80 }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "48px 24px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 40 }}>
-
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                <div style={{
-                  width: 32, height: 32, borderRadius: 8,
-                  background: "var(--brand-grad)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 14, fontWeight: 800, color: "#fff", fontFamily: "Inter, Manrope, sans-serif"
-                }}>N</div>
-                <span style={{ fontSize: 16, fontWeight: 700, fontFamily: "Inter, Manrope, sans-serif" }}>NightHire.ai</span>
-              </div>
-              <p style={{ fontSize: 13, color: "var(--t2)", lineHeight: 1.7, maxWidth: 260 }}>
-                AI-powered job search platform for Indian job seekers. Build, optimize, and apply smarter.
-              </p>
-              <div style={{ marginTop: 16, display: "flex", gap: 8 }}>
-                <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20,
-                  background: "rgba(34,211,238,0.1)", border: "1px solid rgba(34,211,238,0.2)", color: "var(--cyan)" }}>
-                  Made in India
-                </span>
-              </div>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="site-footer-grid">
+            <div className="site-footer-brand">
+              <Link to="/" className="site-logo">
+                <span className="site-logo-mark">N</span>
+                <span className="site-logo-name">NightHire<em>.</em>ai</span>
+              </Link>
+              <p>AI-powered job search platform for Indian job seekers. Build, optimize, and apply smarter.</p>
+              <span className="site-footer-tag">Made in India</span>
             </div>
-
-            {[
-              { title: "Product", links: ["Resume Builder", "ATS Score", "Job Scraper", "Templates"] },
-              { title: "Pro Features", links: ["AI Improve", "Job Matching", "Cover Letter", "Auto-Apply"] },
-              { title: "Company", links: ["Blog", "Pricing", "Privacy Policy", "Terms", "Contact"] },
-            ].map(col => (
-              <div key={col.title}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em",
-                  textTransform: "uppercase", color: "var(--t3)", marginBottom: 12 }}>{col.title}</p>
-                {col.links.map(link => (
-                  <p key={link} style={{ fontSize: 13, color: "var(--t2)", marginBottom: 8,
-                    cursor: "pointer", transition: "color 0.15s" }}
-                    onMouseEnter={e => e.target.style.color = "var(--t1)"}
-                    onMouseLeave={e => e.target.style.color = "var(--t2)"}>{link}</p>
-                ))}
-              </div>
+            {footerColumns.map((column) => (
+              <nav key={column.title} aria-label={column.title}>
+                <h2>{column.title}</h2>
+                {column.links.map(([label, to]) => <Link key={label} to={to}>{label}</Link>)}
+              </nav>
             ))}
           </div>
-
-          <div style={{ borderTop: "1px solid var(--border)", marginTop: 40, paddingTop: 24,
-            display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <p style={{ fontSize: 12, color: "var(--t3)" }}>© 2025 NightHire.ai — All rights reserved</p>
-            <p style={{ fontSize: 12, color: "var(--t3)" }}>AI-powered · Trusted by job seekers</p>
+          <div className="site-footer-bottom">
+            <p>© {new Date().getFullYear()} NightHire.ai — All rights reserved</p>
+            <p>Build · Score · Apply · Track</p>
           </div>
         </div>
       </footer>
