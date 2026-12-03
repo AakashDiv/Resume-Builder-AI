@@ -1,16 +1,23 @@
 import mammoth from "mammoth";
 import pdfParse from "pdf-parse";
 import ApiError from "./ApiError.js";
+import { renderPdfPage } from "./pdfText.js";
 
 export async function extractTextFromUpload(file) {
   const extension = (file.originalname.split(".").pop() || "").toLowerCase();
 
   if (extension === "pdf") {
-    const parsed = await pdfParse(file.buffer);
+    const parsed = await pdfParse(file.buffer, { pagerender: renderPdfPage }).catch(() => {
+      throw new ApiError(422, "This PDF could not be read. Save it again as a PDF, or upload a DOCX file.");
+    });
     return String(parsed.text || "").trim();
   }
 
-  if (extension === "doc" || extension === "docx") {
+  if (extension === "doc") {
+    throw new ApiError(422, "Old .doc files cannot be read. Save the file as .docx or PDF and upload it again.");
+  }
+
+  if (extension === "docx") {
     const parsed = await mammoth.extractRawText({ buffer: file.buffer });
     return String(parsed.value || "").trim();
   }

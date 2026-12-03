@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ResumeSourcePicker from "../components/ResumeSourcePicker.jsx";
 import { scoreResume } from "../services/resumeApi.js";
@@ -21,6 +21,14 @@ export default function AtsScorePage() {
   const [result, setResult] = useState(null);
 
   const totalScore = useMemo(() => Number(result?.total_score || 0), [result]);
+  const resultRef = useRef(null);
+
+  // The score appears below the form, so bring it into view after every calculation.
+  useEffect(() => {
+    if (!result) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultRef.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  }, [result]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -109,14 +117,14 @@ export default function AtsScorePage() {
       </form>
 
       {result ? (
-        <div className="grid gap-6 xl:grid-cols-[320px,1fr]">
+        <div ref={resultRef} className="grid scroll-mt-24 gap-6 xl:grid-cols-[320px,1fr]">
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <h4 className="text-lg font-bold">Total ATS Score</h4>
             <div className="mt-5 flex justify-center">
               <CircularScore value={totalScore} size={180} stroke={14} />
             </div>
             <p className="mt-3 text-center text-sm text-slate-600 dark:text-slate-300">
-              Target 90+ by addressing the top fixes below.
+              An estimate of how well this resume fits this job. 75 or more is a good fit; employers' systems may judge it differently.
             </p>
           </article>
 
@@ -135,8 +143,32 @@ export default function AtsScorePage() {
               ))}
             </div>
 
+            {result.not_checked?.length ? (
+              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                Not asked in this job, so not scored: {result.not_checked.map((key) => key.replace(/_/g, " ")).join(", ")}.
+              </p>
+            ) : null}
+
+            {result.matched_skills?.length ? (
+              <>
+                <h5 className="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  Matched Skills
+                </h5>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {result.matched_skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-600/20 dark:text-emerald-100"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : null}
+
             <h5 className="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Missing Keywords
+              Missing Skills and Keywords
             </h5>
             <div className="mt-2 flex flex-wrap gap-2">
               {(result.missing_keywords || []).length ? (
@@ -154,7 +186,7 @@ export default function AtsScorePage() {
             </div>
 
             <h5 className="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Top 3 High Impact Fixes
+              What to fix first
             </h5>
             <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm text-slate-700 dark:text-slate-200">
               {(result.top_3_high_impact_fixes || []).map((fix, index) => (

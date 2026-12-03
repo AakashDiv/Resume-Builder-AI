@@ -142,6 +142,11 @@ function ReviewPanel({ parsed, onImport, onCancel, templateId }) {
         <p style={{ fontSize: 12, color: "var(--t3, #94a3b8)" }}>
           Review extracted data before importing into the builder.
         </p>
+        {parsed.parsedByAi === false ? (
+          <p role="status" style={{ fontSize: 12, color: "#b45309", marginTop: 6, lineHeight: 1.5 }}>
+            Read without AI{parsed.aiProblem ? ` because ${parsed.aiProblem}` : ""}. Please check every field after importing.
+          </p>
+        ) : null}
       </div>
 
       {parsed.atsScore ? <AtsScoreBadge score={parsed.atsScore} /> : null}

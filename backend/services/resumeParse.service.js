@@ -1,5 +1,6 @@
 import openaiClient from "./openai.service.js";
-import { extractTextFromUpload, parseResumeSections } from "../utils/resumeParser.js";
+import { extractTextFromUpload } from "../utils/resumeParser.js";
+import { parseResumeText } from "../utils/resumeBasicParser.js";
 import ApiError from "../utils/ApiError.js";
 import { env } from "../config/env.js";
 
@@ -29,52 +30,15 @@ function toStringArray(value) {
   return [];
 }
 
-function buildFallbackResult(rawText) {
-  const sections = parseResumeSections(rawText);
-  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+/* Used when AI is off or fails. `aiProblem` tells the user which of the two happened. */
+function buildFallbackResult(rawText, aiProblem) {
+  return { ...parseResumeText(rawText), rawText, parsedByAi: false, aiProblem };
+}
 
-  const emailMatch = rawText.match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
-  const phoneMatch = rawText.match(/(\+?\d[\d\s\-().]{7,}\d)/);
-  const linkedinMatch = rawText.match(/linkedin\.com\/in\/[\w-]+/i);
-  const githubMatch = rawText.match(/github\.com\/[\w-]+/i);
-  const portfolioMatch = rawText.match(/https?:\/\/(?!linkedin|github)[\w.-]+\.[a-z]{2,}[\w/.-]*/i);
-
-  const fullName = lines[0]?.length < 60 ? lines[0] : "";
-  const skillsList = sections.skills.join(", ");
-  const expText = sections.experience.slice(0, 8).join("\n");
-  const eduText = sections.education.slice(0, 6).join("\n");
-
-  return {
-    header: {
-      fullName,
-      email: emailMatch?.[0] || "",
-      phone: phoneMatch?.[0]?.trim() || "",
-      location: "",
-      headline: "",
-      linkedin: linkedinMatch ? `https://${linkedinMatch[0]}` : "",
-      github: githubMatch ? `https://${githubMatch[0]}` : "",
-      portfolio: portfolioMatch?.[0] || ""
-    },
-    summary: { text: sections.summary || "" },
-    experience: expText
-      ? [{ jobTitle: "", employer: "", city: "", country: "", startDate: "", endDate: "", currentlyWorking: false, bullets: expText }]
-      : [],
-    education: eduText
-      ? [{ degree: "", fieldOfStudy: "", institution: "", city: "", country: "", startDate: "", endDate: "", currentlyStudying: false, details: eduText }]
-      : [],
-    skills: { primarySkills: skillsList },
-    certifications: [],
-    languages: [],
-    projects: [],
-    rawText,
-    parsedByAi: false,
-    atsScore: 55,
-    atsSuggestions: [
-      "Add a professional summary if missing",
-      "Include measurable achievements in experience",
-      "List technical and soft skills clearly"
-    ]
-  };
+function describeAiError(error) {
+  if (error?.status === 401) return "the AI key was rejected";
+  if (error?.status === 429) return "the AI account is out of credit or too busy";
+  return "the AI service did not answer";
 }
 
 // Template-compatible pipe format: "Name | Issuer | Date"
@@ -164,13 +128,14 @@ export async function parseResumeFile(file) {
   }
 
   if (!openaiClient) {
-    return buildFallbackResult(rawText);
+    return buildFallbackResult(rawText, "AI is not set up");
   }
 
   try {
     const completion = await openaiClient.chat.completions.create({
       model: MODEL,
       temperature: 0.1,
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: PARSE_PROMPT },
         { role: "user", content: `Resume text:\n\n${rawText.slice(0, 12000)}` }
@@ -181,7 +146,7 @@ export async function parseResumeFile(file) {
     const parsed = safeParseJson(content);
 
     if (!parsed || !parsed.header) {
-      return buildFallbackResult(rawText);
+      return buildFallbackResult(rawText, "the AI answer could not be read");
     }
 
     return {
@@ -233,6 +198,6 @@ export async function parseResumeFile(file) {
     };
   } catch (err) {
     console.warn("[resumeParse] OpenAI failed, using fallback:", err.message);
-    return buildFallbackResult(rawText);
+    return buildFallbackResult(rawText, describeAiError(err));
   }
 }

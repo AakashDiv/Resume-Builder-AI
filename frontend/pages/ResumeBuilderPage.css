@@ -134,6 +134,18 @@
   .rb .premium-nav-footer .rb-btn { padding: 0 10px; font-size: 12px; }
 }
 
+/* narrower builder (menu open on a laptop): compact steps so all seven stay visible */
+.rb .rb-head { container: rb-head / inline-size; }
+@container rb-head (max-width: 1100px) {
+  .rb .rb-steps { gap: 0; padding: 0 6px; }
+  .rb .rb-steps .premium-step-button { gap: 6px; padding: 0 7px !important; font-size: 12px; }
+  .rb .rb-steps .premium-step-icon { width: 20px; height: 20px; flex-basis: 20px; }
+}
+@container rb-head (max-width: 820px) and (min-width: 560px) {
+  .rb .rb-steps .premium-step-label { display: none; }
+  .rb .rb-steps .is-active .premium-step-label { display: inline; }
+}
+
 /* the preview fills its column */
 .premium-builder.rb > .premium-preview-panel { justify-self: stretch; width: 100% !important; max-width: none !important; }
 
@@ -146,3 +158,70 @@
   .rb .rb-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rb .rb-actions .rb-btn { padding: 0 8px; }
 }
+
+/* ── Editor with suggestions: one look on every step ── */
+.builder-modal { --rb-line: #e2e8f0; --rb-ink: #0f172a; --rb-soft: #64748b; --rb-blue: #2563eb; }
+:is(.rb, .builder-modal) .rb-compose-heading { margin: 0 0 10px; }
+:is(.rb, .builder-modal) .rb-compose-heading h3 { margin: 0; color: var(--rb-ink); font-size: 15px; font-weight: 800; }
+:is(.rb, .builder-modal) .rb-compose-heading p { margin: 2px 0 0; color: var(--rb-soft); font-size: 12px; }
+:is(.rb, .builder-modal) .rb-compose { margin-top: 10px; }
+:is(.rb, .builder-modal) .rb-compose-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+:is(.rb, .builder-modal) .rb-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--rb-line); border-radius: 12px; background: #fff; }
+:is(.rb, .builder-modal) .rb-card > header { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--rb-line); background: #f8fafc; }
+:is(.rb, .builder-modal) .rb-card > header h4 { margin: 0; color: var(--rb-ink); font-size: 13px; font-weight: 800; }
+:is(.rb, .builder-modal) .rb-card > header span { color: var(--rb-soft); font-size: 11px; font-weight: 700; }
+:is(.rb, .builder-modal) .rb-card-close { padding: 0; border: 0; background: none; color: var(--rb-soft); font-size: 12px; font-weight: 700; cursor: pointer; }
+:is(.rb, .builder-modal) .rb-card-note { margin: 0; padding: 9px 14px; border-top: 1px solid #f1f5f9; color: var(--rb-soft); font-size: 12px; }
+:is(.rb, .builder-modal) .rb-card-search { padding: 12px 12px 0; }
+:is(.rb, .builder-modal) .rb-card-search input { width: 100%; padding: 0 12px; color: var(--rb-ink); font-size: 13px; outline: none; }
+
+:is(.rb, .builder-modal) .rb-suggestions { display: grid; align-content: start; max-height: 320px; overflow-y: auto; }
+:is(.rb, .builder-modal) .rb-suggestion { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 14px; border-top: 1px solid #f1f5f9; }
+:is(.rb, .builder-modal) .rb-suggestion:first-child { border-top: 0; }
+:is(.rb, .builder-modal) .rb-suggestion:hover { background: #f8fafc; }
+:is(.rb, .builder-modal) .rb-suggestion > div { min-width: 0; }
+:is(.rb, .builder-modal) .rb-suggestion strong { display: block; margin-bottom: 2px; color: var(--rb-ink); font-size: 13px; font-weight: 700; }
+:is(.rb, .builder-modal) .rb-suggestion p { margin: 0; color: #475569; font-size: 13px; line-height: 1.55; }
+:is(.rb, .builder-modal) .rb-suggestion button { min-width: 74px; min-height: 30px; flex: 0 0 auto; padding: 0 10px; border: 1px solid #bfdbfe; border-radius: 8px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; cursor: pointer; }
+:is(.rb, .builder-modal) .rb-suggestion button:hover { border-color: var(--rb-blue); background: var(--rb-blue); color: #fff; }
+:is(.rb, .builder-modal) .rb-suggestion button.is-remove { border-color: #fecaca; background: #fff; color: #b91c1c; }
+:is(.rb, .builder-modal) .rb-suggestion button.is-remove:hover { border-color: #b91c1c; background: #b91c1c; color: #fff; }
+:is(.rb, .builder-modal) .rb-suggestion button:disabled { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; cursor: default; }
+:is(.rb, .builder-modal) .rb-suggestion.is-added { background: #f8fafc; }
+
+:is(.rb, .builder-modal) .rb-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; max-height: 320px; padding: 12px; overflow-y: auto; }
+:is(.rb, .builder-modal) .rb-chip { display: inline-flex; min-height: 32px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #334155; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+:is(.rb, .builder-modal) .rb-chip:hover { border-color: var(--rb-blue); color: #1d4ed8; }
+:is(.rb, .builder-modal) .rb-chip[aria-pressed="true"] { border-color: var(--rb-blue); background: #eff6ff; color: #1d4ed8; }
+
+:is(.rb, .builder-modal) .rb-disclosure { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border: 1px solid var(--rb-line); border-radius: 12px; background: #fff; color: var(--rb-ink); font-size: 13px; font-weight: 800; cursor: pointer; }
+:is(.rb, .builder-modal) .rb-disclosure span:last-child { color: var(--rb-blue); font-size: 12px; }
+
+/* ── Text editor ── */
+:is(.rb, .builder-modal) .builder-quill-editor .ql-toolbar.ql-snow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 10px 10px 0 0; background: #f8fafc; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-toolbar.ql-snow::after { display: none; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-toolbar.ql-snow .ql-formats { display: inline-flex; align-items: center; margin: 0; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-snow.ql-toolbar button { width: 27px; height: 27px; padding: 4px; border-radius: 6px; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-snow.ql-toolbar button:hover, :is(.rb, .builder-modal) .builder-quill-editor .ql-snow.ql-toolbar button.ql-active { background: #e0ecff; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-snow .ql-picker.ql-header { width: 92px; font-size: 12px; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-snow.ql-toolbar button.ql-undo, :is(.rb, .builder-modal) .builder-quill-editor .ql-snow.ql-toolbar button.ql-redo { width: auto; padding: 0 7px; color: #334155; font-size: 12px; font-weight: 700; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-undo::before { content: "Undo"; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-redo::before { content: "Redo"; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-container.ql-snow { border: 1px solid #cbd5e1; border-top: 0; border-radius: 0 0 10px 10px; background: #fff; font-family: inherit; font-size: 13.5px; }
+:is(.rb, .builder-modal) .builder-quill-editor:focus-within .ql-container.ql-snow, :is(.rb, .builder-modal) .builder-quill-editor:focus-within .ql-toolbar.ql-snow { border-color: var(--rb-blue); }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-editor { min-height: var(--builder-editor-min-height, 180px); background: #fff; color: var(--rb-ink); line-height: 1.6; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-editor.ql-blank::before { color: #94a3b8; font-style: normal; }
+:is(.rb, .builder-modal) .builder-quill-editor .ql-editor { background: #fff !important; }
+
+/* inside a card the editor sits flush, without a second frame */
+:is(.rb, .builder-modal) .rb-card-body .builder-quill-editor .ql-toolbar.ql-snow { padding: 6px 10px; border-width: 0 0 1px; border-radius: 0; background: #fff; }
+:is(.rb, .builder-modal) .rb-card-body .builder-quill-editor .ql-container.ql-snow { border: 0; border-radius: 0; }
+:is(.rb, .builder-modal) .rb-card-body .builder-quill-editor > .mt-2 { margin: 0; padding: 8px 14px 12px; }
+:is(.rb, .builder-modal) .rb-card:has(.rb-card-body:focus-within) { border-color: var(--rb-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+/* ── Small add / edit / remove buttons ── */
+.rb .premium-editor-panel .builder-action-badge { min-height: 32px; border-radius: 8px !important; font-weight: 700 !important; box-shadow: none !important; }
+.rb .premium-editor-panel .builder-action-badge.is-compact { min-height: 30px; }
+.rb .premium-editor-panel .builder-action-badge.is-add { border: 1px solid #bfdbfe !important; background: #eff6ff !important; color: #1d4ed8 !important; }
+.rb .premium-editor-panel .builder-action-badge.is-edit { border: 1px solid #cbd5e1 !important; background: #fff !important; color: #334155 !important; }
+.rb .premium-editor-panel .builder-action-badge.is-remove { border: 1px solid #fecaca !important; background: #fff !important; color: #b91c1c !important; }

@@ -1902,56 +1902,39 @@ function ExperienceBulletComposer({ jobTitle, headline, value, onChange }) {
     return (filtered.length ? filtered : EXPERIENCE_PHRASE_LIBRARY).slice(0, 12);
   }, [normalizedQuery, remotePhrases]);
 
+  const selected = splitBullets(value);
+
   function addPhrase(phrase) {
-    const lines = splitBullets(value);
-    if (lines.includes(phrase)) return;
-    onChange([...lines, phrase].join("\n"));
+    if (selected.includes(phrase)) return;
+    onChange([...selected, phrase].join("\n"));
+  }
+
+  function removePhrase(phrase) {
+    onChange(selected.filter((line) => line !== phrase).join("\n"));
   }
 
   return (
     <div className="builder-flat-composer mt-5 border-t border-slate-200 pt-4">
-      <p className="text-sm font-semibold text-slate-700">Experience Highlights</p>
-      <p className="mt-0.5 text-xs text-slate-500">Select ready phrases or write your own.</p>
-
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <div className="builder-inline-panel rounded-lg border border-slate-200 bg-white p-3">
-          <label className="block text-xs font-semibold text-slate-600">Search by Job Title / Keyword</label>
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={jobTitle ? `Try: ${jobTitle}` : "e.g. Front End Developer"}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500"
-          />
-
-          <div className="mt-3 max-h-64 space-y-2 overflow-auto pr-1">
-            {suggestions.map((item, index) => (
-              <div key={`${item.text}-${index}`} className="builder-suggestion-row flex items-start gap-2 rounded-lg border border-slate-200 p-2">
-                <button
-                  type="button"
-                  onClick={() => addPhrase(item.text)}
-                  className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-emerald-300 bg-emerald-100 text-lg font-bold text-emerald-700 hover:bg-emerald-200"
-                  title="Add phrase"
-                >
-                  +
-                </button>
-                <p className="text-sm text-slate-700">{item.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <label className="builder-inline-panel block rounded-lg border border-slate-200 bg-white p-3">
-          <span className="mb-1 block text-sm font-semibold text-slate-700">Description Bullets</span>
+      <ComposerHeading title="Experience highlights" hint="Write your own bullets or add ready-made ones." />
+      <Composer
+        editorTitle="Description bullets"
+        editorNote="One bullet per line"
+        editor={
           <RichTextEditor
             value={value}
             onChange={(nextValue) => onChange(nextValue)}
-            placeholder="Add ready-to-use phrases or write your own. One bullet per line."
+            placeholder="What did you do, and what was the result?"
             mode="bullets"
-            minHeight={220}
+            minHeight={180}
           />
-          <span className="mt-1 block text-xs text-slate-500">One bullet per line</span>
-        </label>
-      </div>
+        }
+        panelTitle="Suggested bullets"
+        search={{ label: "Search by job title or keyword", value: query, onChange: setQuery, placeholder: jobTitle ? `Try: ${jobTitle}` : "e.g. Front End Developer" }}
+      >
+        {suggestions.map((item, index) => (
+          <SuggestionRow key={`${item.text}-${index}`} text={item.text} added={selected.includes(item.text)} onAdd={() => addPhrase(item.text)} onRemove={() => removePhrase(item.text)} />
+        ))}
+      </Composer>
     </div>
   );
 }
@@ -1973,54 +1956,30 @@ function EducationDetailComposer({ value, onChange }) {
 
   return (
     <div className="builder-flat-composer mt-5 border-t border-slate-200 pt-4">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        className={`builder-accordion-trigger ${open ? "is-open" : ""}`}
-      >
-        <span>Add education details</span>
-        <span className="text-base font-bold text-slate-500">{open ? "⌃" : "⌄"}</span>
+      <button type="button" onClick={() => setOpen((prev) => !prev)} aria-expanded={open} className="rb-disclosure">
+        <span>Education details</span>
+        <span>{open ? "Hide" : "Show"}</span>
       </button>
 
       {open ? (
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
-          <div className="builder-inline-panel rounded-lg border border-slate-200 bg-white p-3">
-            <div className="max-h-64 space-y-2 overflow-auto pr-1">
-              {EDUCATION_DETAIL_LIBRARY.map((item, index) => {
-                const isAdded = selected.includes(item);
-                return (
-                  <div key={`${item}-${index}`} className="flex items-start gap-2 rounded-lg border border-slate-200 p-2">
-                    <button
-                      type="button"
-                      onClick={() => (isAdded ? removePhrase(item) : addPhrase(item))}
-                      className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-lg font-bold ${
-                        isAdded ? "border border-rose-300 bg-rose-100 text-rose-700 hover:bg-rose-200" : "border border-emerald-300 bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-                      }`}
-                      title={isAdded ? "Remove phrase" : "Add phrase"}
-                    >
-                      {isAdded ? "-" : "+"}
-                    </button>
-                    <p className={`text-sm ${isAdded ? "text-slate-500" : "text-slate-700"}`}>{item}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <label className="builder-inline-panel block rounded-lg border border-slate-200 bg-white p-3">
-            <span className="mb-1 block text-sm font-semibold text-slate-700">Education Notes</span>
+        <Composer
+          editorTitle="Education notes"
+          editorNote="Honors, clubs, thesis and projects show growth."
+          editor={
             <RichTextEditor
               value={value}
               onChange={(nextValue) => onChange(nextValue)}
               placeholder="Add achievements, honors, thesis, clubs, projects."
               mode="bullets"
-              minHeight={260}
+              minHeight={180}
             />
-            <span className="mt-2 block text-xs text-slate-600">
-              Pro tip: details like honors, clubs, and research projects show growth.
-            </span>
-          </label>
-        </div>
+          }
+          panelTitle="Suggested details"
+        >
+          {EDUCATION_DETAIL_LIBRARY.map((item, index) => (
+            <SuggestionRow key={`${item}-${index}`} text={item} added={selected.includes(item)} onAdd={() => addPhrase(item)} onRemove={() => removePhrase(item)} />
+          ))}
+        </Composer>
       ) : null}
     </div>
   );
@@ -2072,46 +2031,13 @@ function SkillsComposer({ value, onChange, headline }) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-      <p className="text-sm font-semibold text-slate-700">We recommend including 6-8 skills</p>
-      <p className="mt-0.5 text-xs text-slate-500">Select skills with + and remove with -.</p>
-
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <label className="block text-xs font-semibold text-slate-600">Search by keyword</label>
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="e.g. frontend, communication, testing"
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500"
-          />
-
-          <div className="mt-3 max-h-64 space-y-2 overflow-auto pr-1">
-            {suggestions.map((skill) => {
-              const selected = selectedSkills.includes(skill);
-              return (
-                <div key={skill} className="flex items-center gap-3 rounded-full border border-slate-200 px-3 py-2">
-                  <button
-                    type="button"
-                    onClick={() => (selected ? removeSkill(skill) : addSkill(skill))}
-                    className={`grid h-7 w-7 place-items-center rounded-full border text-lg font-bold ${
-                      selected
-                        ? "border-rose-300 bg-rose-100 text-rose-700 hover:bg-rose-200"
-                        : "border-emerald-300 bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-                    }`}
-                    title={selected ? "Remove skill" : "Add skill"}
-                  >
-                    {selected ? "-" : "+"}
-                  </button>
-                  <p className={`text-sm ${selected ? "text-slate-400 line-through" : "text-slate-700"}`}>{skill}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <label className="block rounded-lg border border-slate-200 bg-white p-3">
-          <span className="mb-1 block text-sm font-semibold text-slate-700">Selected Skills</span>
+    <div>
+      <ComposerHeading title="Your skills" hint="Type your own, or pick from the suggestions below." />
+      <Composer
+        editorTitle="Selected skills"
+        editorMeta={`${selectedSkills.length} added`}
+        editorNote="One skill per line. You can type your own."
+        editor={
           <RichTextEditor
             value={draft}
             onChange={(nextValue) => {
@@ -2120,11 +2046,23 @@ function SkillsComposer({ value, onChange, headline }) {
             }}
             placeholder="Selected skills appear here. One per line."
             mode="bullets"
-            minHeight={220}
+            minHeight={180}
           />
-          <span className="mt-1 block text-xs text-slate-500">You can also type custom skills manually.</span>
-        </label>
-      </div>
+        }
+        panelTitle="Suggested skills"
+        search={{ label: "Search by keyword", value: query, onChange: setQuery, placeholder: "e.g. frontend, communication, testing" }}
+        chips
+      >
+        {suggestions.map((skill) => {
+          const selected = selectedSkills.includes(skill);
+          return (
+            <button key={skill} type="button" aria-pressed={selected} onClick={() => (selected ? removeSkill(skill) : addSkill(skill))} className="rb-chip" title={selected ? "Remove skill" : "Add skill"}>
+              <span aria-hidden="true">{selected ? "✓" : "+"}</span>
+              {skill}
+            </button>
+          );
+        })}
+      </Composer>
     </div>
   );
 }
@@ -2157,49 +2095,86 @@ function SummaryComposer({ value, onChange, headline }) {
     onChange(current.includes("<") ? `${current}<p>${escapeHtml(text)}</p>` : `${current}\n\n${text}`);
   }
 
+  const written = extractPlainText(value).replace(/\s+/g, " ");
+
   return (
-    <div className="builder-section-card rounded-xl border border-slate-200 bg-slate-50 p-3">
-      <p className="text-sm font-semibold text-slate-700">Craft your summary</p>
-      <p className="mt-0.5 text-xs text-slate-500">Start with a prewritten option or write your own. Edit as needed.</p>
-
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <div className="builder-inline-panel max-h-[440px] space-y-2 overflow-auto rounded-lg border border-slate-200 bg-white p-3">
-          <p className="text-xs font-semibold text-slate-600">Prewritten options</p>
-          {summaryOptions.map((item) => (
-            <div key={item.title} className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3">
-              <span className="inline-flex rounded border border-indigo-400 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                Personalized for you
-              </span>
-              <p className="mt-2 text-sm font-bold text-slate-800">{item.title}</p>
-              <p className="mt-1 text-sm text-slate-700">{item.text}</p>
-              <div className="mt-2 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => addSummary(item.text)}
-                  className="builder-action-badge is-add is-compact"
-                >
-                  + Add
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <label className="builder-inline-panel block rounded-lg border border-slate-200 bg-white p-3">
-          <div className="mb-2">
-            <span className="text-sm font-semibold text-slate-700">Summary Editor</span>
-          </div>
+    <div>
+      <ComposerHeading title="Craft your summary" hint="Write your own, or start from a ready-made option and edit it." />
+      <Composer
+        editorTitle="Your summary"
+        editorNote="Mention your role, strongest skills and one result."
+        editor={
           <RichTextEditor
             value={value}
             onChange={(nextValue) => onChange(nextValue)}
             placeholder="Enter summary text here"
             mode="paragraph"
-            minHeight={320}
+            minHeight={160}
             showEnhance
           />
-          <span className="mt-1 block text-xs text-slate-500">You can fully edit or overwrite the text manually.</span>
-        </label>
+        }
+        panelTitle="Ready-made summaries"
+      >
+        {summaryOptions.map((item) => (
+          <SuggestionRow key={item.title} title={item.title} text={item.text} added={written.includes(item.text)} onAdd={() => addSummary(item.text)} />
+        ))}
+      </Composer>
+    </div>
+  );
+}
+
+function ComposerHeading({ title, hint }) {
+  return (
+    <div className="rb-compose-heading">
+      <h3>{title}</h3>
+      <p>{hint}</p>
+    </div>
+  );
+}
+
+/* The editor, with its suggestions underneath. Used by every writing step. */
+function Composer({ editorTitle, editorMeta, editorNote, editor, panelTitle, search, chips = false, children }) {
+  return (
+    <div className="rb-compose">
+      <div className="rb-compose-grid">
+        <section className="rb-card">
+          <header>
+            <h4>{editorTitle}</h4>
+            {editorMeta ? <span>{editorMeta}</span> : null}
+          </header>
+          <div className="rb-card-body">
+            {editor}
+            {editorNote ? <p className="rb-card-note">{editorNote}</p> : null}
+          </div>
+        </section>
+        <aside className="rb-card rb-card-suggest">
+          <header>
+            <h4>{panelTitle}</h4>
+          </header>
+          {search ? (
+            <div className="rb-card-search">
+              <input aria-label={search.label} value={search.value} onChange={(event) => search.onChange(event.target.value)} placeholder={search.placeholder} />
+            </div>
+          ) : null}
+          <div className={chips ? "rb-chips" : "rb-suggestions"}>{children}</div>
+        </aside>
       </div>
+    </div>
+  );
+}
+
+function SuggestionRow({ title, text, added = false, onAdd, onRemove }) {
+  return (
+    <div className={`rb-suggestion ${added ? "is-added" : ""}`}>
+      <div>
+        {title ? <strong>{title}</strong> : null}
+        <p>{text}</p>
+      </div>
+      {added && onRemove ? (
+        <button type="button" onClick={onRemove} className="is-remove">Remove</button>
+      ) : (
+        <button type="button" onClick={onAdd} disabled={added}>{added ? "Added" : "+ Add"}</button>
+      )}
     </div>
   );
 }
@@ -2231,22 +2206,13 @@ function AdditionalSuggestionPanel({ sectionTitle, headline, onAdd }) {
   if (!sectionType || !suggestions.length) return null;
 
   return (
-    <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3">
-      <p className="mb-2 text-sm font-semibold text-slate-700">Suggested items</p>
-      <p className="mb-3 text-xs text-slate-500">Click + to add a suggestion to this section.</p>
-      <div className="max-h-52 space-y-2 overflow-auto pr-1">
+    <div className="rb-card rb-card-suggest mt-4">
+      <header>
+        <h4>Suggested items</h4>
+      </header>
+      <div className="rb-suggestions">
         {suggestions.map((item, i) => (
-          <div key={i} className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-2">
-            <button
-              type="button"
-              onClick={() => onAdd(item)}
-              className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-emerald-300 bg-emerald-100 text-lg font-bold text-emerald-700 hover:bg-emerald-200"
-              title="Add to section"
-            >
-              +
-            </button>
-            <p className="text-sm text-slate-700">{item}</p>
-          </div>
+          <SuggestionRow key={i} text={item} onAdd={() => onAdd(item)} />
         ))}
       </div>
     </div>
@@ -2282,46 +2248,22 @@ function ProjectPrewritePanel({ headline, onAdd, onRemove, onClose }) {
   }
 
   return (
-    <div className="mt-2 rounded-lg border border-indigo-200 bg-indigo-50/40 p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-xs font-semibold text-slate-700">
-          Prewrite suggestions <span className="font-normal text-slate-400">— click + to add multiple</span>
-        </p>
-        <button type="button" onClick={onClose} className="text-xs text-slate-400 hover:text-slate-600">✕ Close</button>
+    <div className="rb-card rb-card-suggest mt-2">
+      <header>
+        <h4>Prewritten descriptions</h4>
+        <button type="button" onClick={onClose} className="rb-card-close">Close</button>
+      </header>
+      <div className="rb-suggestions">
+        {loading ? (
+          <p className="rb-card-note">Loading suggestions…</p>
+        ) : suggestions.length ? (
+          suggestions.map((item, i) => (
+            <SuggestionRow key={i} text={item} added={addedIndices.has(i)} onAdd={() => handleAdd(item, i)} onRemove={() => handleRemove(item, i)} />
+          ))
+        ) : (
+          <p className="rb-card-note">No suggestions available.</p>
+        )}
       </div>
-      {loading ? (
-        <p className="py-1 text-xs text-slate-400">Loading suggestions…</p>
-      ) : suggestions.length ? (
-        <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
-          {suggestions.map((item, i) => {
-            const added = addedIndices.has(i);
-            return (
-              <div key={i} className={`flex items-start gap-2 rounded-lg border p-2 transition-colors ${added ? "border-emerald-200 bg-emerald-50" : "border-slate-200 bg-white"}`}>
-                {added ? (
-                  <button
-                    type="button"
-                    onClick={() => handleRemove(item, i)}
-                    className="mt-0.5 shrink-0 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-bold text-red-600 hover:bg-red-100"
-                  >
-                    Remove
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleAdd(item, i)}
-                    className="mt-0.5 shrink-0 rounded-md bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white hover:bg-blue-700"
-                  >
-                    +
-                  </button>
-                )}
-                <p className={`text-xs leading-relaxed ${added ? "text-emerald-800" : "text-slate-700"}`}>{item}</p>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="py-1 text-xs text-slate-400">No suggestions available.</p>
-      )}
     </div>
   );
 }

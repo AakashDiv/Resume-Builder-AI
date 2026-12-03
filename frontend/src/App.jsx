@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { isAuthenticated } from "../services/authStorage.js";
 import HomePage from "../pages/HomePage.jsx";
 import ProtectedRoute from "../layout/ProtectedRoute.jsx";
 import PublicRoute from "../layout/PublicRoute.jsx";
@@ -59,6 +60,13 @@ const appRoutes = [
   { path: "admin/blogs/edit/:id", element: <AdminBlogEditorPage /> }
 ];
 
+/* Signed-in users get the builder inside the app, with the same menu as every other page. */
+function PublicBuilder() {
+  const { search, state } = useLocation();
+  if (isAuthenticated()) return <Navigate to={{ pathname: "/app/resume-builder", search }} state={state} replace />;
+  return <div className="mx-auto w-full max-w-[1600px] px-3 py-3"><ResumeBuilderPage /></div>;
+}
+
 export default function App() {
   return (
     <Suspense fallback={<p role="status" style={{ padding: 48, textAlign: "center" }}>Loading...</p>}>
@@ -69,7 +77,7 @@ export default function App() {
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="pricing" element={<PublicPricingPage />} />
         <Route path="enterprise" element={<PublicPricingPage />} />
-        <Route path="builder" element={<div className="mx-auto w-full max-w-[1600px] px-3 py-3"><ResumeBuilderPage /></div>} />
+        <Route path="builder" element={<PublicBuilder />} />
         <Route path="blog" element={<BlogListPage />} />
         <Route path="blog/:slug" element={<BlogDetailPage />} />
         <Route path="privacy-policy" element={<StaticInfoPage type="privacy" />} />

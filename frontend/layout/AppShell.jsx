@@ -15,6 +15,11 @@ const ICONS = {
   applications:    "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4",
   subscription:    "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   profile:         "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
+  collapse:        "M11 19l-7-7 7-7m8 14l-7-7 7-7",
+  expand:          "M13 5l7 7-7 7M5 5l7 7-7 7",
+  moon:            "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z",
+  sun:             "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z",
+  logout:          "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1",
   admin:           "M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m12 14a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4",
 };
 
@@ -93,8 +98,12 @@ export default function AppShell() {
     return () => query.removeEventListener("change", update);
   }, []);
 
+  // The menu looks the same on every page; only the user folds it away, and the choice is remembered.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("resume_builder_sidebar") === "collapsed");
+  useEffect(() => { localStorage.setItem("resume_builder_sidebar", collapsed ? "collapsed" : "open"); }, [collapsed]);
+
   const isBuilder = location.pathname === "/app/resume-builder";
-  const rail = isWide && isBuilder; // the builder needs the width
+  const rail = isWide && collapsed;
 
   const currentTitle = useMemo(() => titleByPath[location.pathname] || (location.pathname === "/app/apply" ? "Apply" : "Dashboard"), [location.pathname]);
 
@@ -113,50 +122,23 @@ export default function AppShell() {
         position: isWide ? "sticky" : "fixed",
         top: 0, left: 0,
         visibility: isWide || sidebarOpen ? "visible" : "hidden",
-        height: "100vh", width: rail ? 68 : 240, flexShrink: 0,
+        height: "100vh", width: rail ? 72 : 240, flexShrink: 0,
         background: "var(--bg-card)", borderRight: "1px solid var(--border)",
-        display: "flex", flexDirection: "column", padding: "20px 12px",
-        zIndex: 40, overflowY: "auto",
+        display: "flex", flexDirection: "column",
+        zIndex: 40,
         transform: isWide || sidebarOpen ? "translateX(0)" : "translateX(-100%)",
-        transition: "transform 0.2s ease, visibility 0.2s",
+        transition: "transform 0.2s ease, visibility 0.2s, width 0.2s ease",
       }}>
 
-        {/* Logo */}
-        <div style={{ padding: "0 8px 20px", borderBottom: "1px solid var(--border)", marginBottom: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            <div style={{
-              width: 34, height: 34, borderRadius: 9,
-              background: "var(--brand-grad)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 15, fontWeight: 800, color: "#fff", fontFamily: "Inter, Manrope, sans-serif",
-              flexShrink: 0
-            }}>N</div>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 700, fontFamily: "Inter, Manrope, sans-serif", lineHeight: 1.2 }}>
-                NightHire<span style={{ color: "var(--cyan)" }}>.</span>ai
-              </div>
-              <div style={{ fontSize: 10, color: "var(--t3)", marginTop: 1 }}>AI Career Suite</div>
-            </div>
+        <div className="app-brand">
+          <span className="app-brand-mark">N</span>
+          <div className="app-nav-label">
+            <strong>NightHire<span style={{ color: "var(--cyan)" }}>.</span>ai</strong>
+            <small>AI Career Suite</small>
           </div>
-
-          {/* Plan badge */}
-          {isPro ? (
-            <span className="pro-badge">⚡ Pro Plan Active</span>
-          ) : (
-            <span style={{
-              display: "inline-flex", alignItems: "center", gap: 4,
-              background: "var(--bg-card2)", border: "1px solid var(--border)",
-              color: "var(--t2)", borderRadius: 20, padding: "2px 10px",
-              fontSize: 10, fontWeight: 600, letterSpacing: "0.04em",
-              cursor: "pointer"
-            }} onClick={() => navigate("/app/subscription")}>
-              Free — Upgrade →
-            </span>
-          )}
         </div>
 
-        {/* Nav items */}
-        <nav style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
+        <nav className="app-menu" aria-label="Main">
           {menuItems.filter((item) => !item.adminOnly || role === "admin").map((item) => (
             <NavLink
               key={item.key}
@@ -169,37 +151,26 @@ export default function AppShell() {
               <span className="app-nav-label">{item.label}</span>
               {(item.key === "improve-resume" || item.key === "tailor-resume" ||
                 item.key === "cover-letter" || item.key === "applications") && !isPro && (
-                <span style={{
-                  marginLeft: "auto", fontSize: 9, fontWeight: 700,
-                  background: "rgba(251,191,36,0.12)", border: "1px solid rgba(251,191,36,0.25)",
-                  color: "#fbbf24", borderRadius: 6, padding: "1px 5px"
-                }}>PRO</span>
+                <span className="app-nav-tag">PRO</span>
               )}
             </NavLink>
           ))}
         </nav>
 
-        {/* Bottom controls */}
-        <div style={{ paddingTop: 16, borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 8 }}>
-          <button
-            onClick={() => setDarkMode(prev => !prev)}
-            style={{
-              background: "var(--bg-card2)", border: "1px solid var(--border)",
-              color: "var(--t2)", borderRadius: 10, padding: "8px 12px",
-              fontSize: 12, fontWeight: 500, cursor: "pointer",
-              textAlign: "left", display: "flex", alignItems: "center", gap: 8
-            }}>
-            {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
+        <div className="app-sidebar-foot">
+          <button type="button" className="nav-item" title={darkMode ? "Light mode" : "Dark mode"} onClick={() => setDarkMode(prev => !prev)}>
+            <NavIcon path={darkMode ? ICONS.sun : ICONS.moon} />
+            <span className="app-nav-label">{darkMode ? "Light mode" : "Dark mode"}</span>
           </button>
-          <button
-            onClick={handleLogout}
-            style={{
-              background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)",
-              color: "#f87171", borderRadius: 10, padding: "8px 12px",
-              fontSize: 12, fontWeight: 600, cursor: "pointer",
-              display: "flex", alignItems: "center", gap: 8
-            }}>
-            ↩ Logout
+          {isWide ? (
+            <button type="button" className="nav-item" title={collapsed ? "Expand menu" : "Collapse menu"} aria-pressed={collapsed} onClick={() => setCollapsed(prev => !prev)}>
+              <NavIcon path={collapsed ? ICONS.expand : ICONS.collapse} />
+              <span className="app-nav-label">Collapse menu</span>
+            </button>
+          ) : null}
+          <button type="button" className="nav-item is-logout" title="Log out" onClick={handleLogout}>
+            <NavIcon path={ICONS.logout} />
+            <span className="app-nav-label">Log out</span>
           </button>
         </div>
       </aside>
