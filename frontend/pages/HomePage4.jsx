@@ -14,6 +14,7 @@ import JourneySection from "../components/home/JourneySection.jsx";
 import TemplateThumbnail from "../components/TemplateThumbnail.jsx";
 import { resumeTemplates } from "../data/resumeTemplates.js";
 import { fetchBlogs } from "../services/blogApi.js";
+import { LogoMark } from "../components/Brand.jsx";
 
 /* ─── Static content ─────────────────────────────────────────────────────── */
 
@@ -105,7 +106,7 @@ const TESTIMONIALS = [
     avatar: "PS",
     color: "#1d4ed8",
     quote:
-      "I sent 80+ applications with my old resume and got nothing. After optimizing with NightHire, I got 3 interview calls in the first week. The ATS score tool is genuinely life-changing.",
+      "I sent 80+ applications with my old resume and got nothing. After optimizing with ShortlistSetu, I got 3 interview calls in the first week. The ATS score tool is genuinely life-changing.",
   },
   {
     name: "Rahul Mehta",
@@ -113,7 +114,7 @@ const TESTIMONIALS = [
     avatar: "RM",
     color: "#7c3aed",
     quote:
-      "Was job hunting for 4 months with zero traction. Rebuilt my resume on NightHire, used the AI improvement feature, and landed a PM role at Swiggy in 3 weeks. I wish I found this sooner.",
+      "Was job hunting for 4 months with zero traction. Rebuilt my resume on ShortlistSetu, used the AI improvement feature, and landed a PM role at Swiggy in 3 weeks. I wish I found this sooner.",
   },
   {
     name: "Anjali Kapoor",
@@ -132,25 +133,28 @@ const COMPANIES = [
 
 const FALLBACK_BLOGS = [
   {
-    slug: "ats-resume-checklist",
-    title: "ATS Resume Checklist For Modern Job Applications",
-    excerpt: "A practical checklist for formatting, keywords, sections, and PDF export.",
-    category: "Resume Strategy",
-    readingTime: 5,
-  },
-  {
-    slug: "resume-keywords-guide",
-    title: "How To Add Resume Keywords Without Sounding Robotic",
-    excerpt: "Learn how to match job descriptions while keeping your resume natural.",
+    slug: "how-applicant-tracking-systems-read-your-resume",
+    title: "ATS Without the Myths: How Screening Software Handles Your Resume",
+    excerpt: "An applicant tracking system is mainly a database recruiters search. Make your resume easy to read and easy to find, and skip the tricks.",
     category: "ATS Optimization",
-    readingTime: 6,
+    readingTime: 3,
+    featuredImage: { url: "/blog-covers/how-applicant-tracking-systems-read-your-resume.svg" },
   },
   {
-    slug: "track-job-applications",
-    title: "Why Tracking Applications Improves Interview Momentum",
-    excerpt: "A simple workflow for moving from resume building to consistent follow-up.",
+    slug: "how-to-write-a-resume-that-gets-shortlisted",
+    title: "How to Write a Resume That Gets Shortlisted, Section by Section",
+    excerpt: "A recruiter should know your role, level and strongest evidence from the top third of page one. Here is how to build each section so that happens.",
+    category: "Resume Writing",
+    readingTime: 3,
+    featuredImage: { url: "/blog-covers/how-to-write-a-resume-that-gets-shortlisted.svg" },
+  },
+  {
+    slug: "how-recruiters-shortlist-candidates",
+    title: "Inside the Selection Process: How Recruiters Actually Shortlist",
+    excerpt: "From the hiring manager's request to the offer letter: what happens at each stage, why applications stall and what you can do about it.",
     category: "Job Search",
-    readingTime: 4,
+    readingTime: 3,
+    featuredImage: { url: "/blog-covers/how-recruiters-shortlist-candidates.svg" },
   },
 ];
 
@@ -252,13 +256,13 @@ function HeroDashboard({ slide, activeSlide, onSlideChange, tiltX, tiltY }) {
               <span className="h4-tl h4-tl-yellow" />
               <span className="h4-tl h4-tl-green" />
             </div>
-            <div className="h4-browser-url">nighthire.ai/app/resume-builder</div>
+            <div className="h4-browser-url">ShortlistSetu / resume-builder</div>
             <div className="h4-browser-badge"><FaShieldHalved /> ATS Ready</div>
           </div>
 
           <div className="h4-app-ui">
             <div className="h4-app-sidebar">
-              <div className="h4-app-logo-mark">N</div>
+              <LogoMark size={26} />
               <div className="h4-app-nav">
                 <span className="is-active" aria-label="Resume Builder"><FaRegFileLines /></span>
                 <span aria-label="ATS Score"><FaGaugeHigh /></span>
@@ -792,7 +796,7 @@ export default function HomePage4() {
           <Reveal className="h4-sec-hd h4-sec-hd-center">
             <span className="h4-sec-label">The problem</span>
             <h2>Why most resumes never reach a human</h2>
-            <p>The hiring system is broken. Here's what's working against you — and how NightHire fixes each one.</p>
+            <p>The hiring system is broken. Here's what's working against you — and how ShortlistSetu fixes each one.</p>
           </Reveal>
           <div className="h4-pain-grid">
             {PAIN_POINTS.map((p, i) => {
@@ -886,7 +890,7 @@ export default function HomePage4() {
             <div className="h4-ba-wrap">
               <div className="h4-ba-card h4-ba-before">
                 <div className="h4-ba-top">
-                  <span className="h4-ba-lbl">Before NightHire</span>
+                  <span className="h4-ba-lbl">Before ShortlistSetu</span>
                   <span className="h4-ba-score h4-score-bad">48%</span>
                 </div>
                 <ul className="h4-ba-list">
@@ -904,7 +908,7 @@ export default function HomePage4() {
               </div>
               <div className="h4-ba-card h4-ba-after">
                 <div className="h4-ba-top">
-                  <span className="h4-ba-lbl">After NightHire</span>
+                  <span className="h4-ba-lbl">After ShortlistSetu</span>
                   <span className="h4-ba-score h4-score-good">94%</span>
                 </div>
                 <ul className="h4-ba-list">
@@ -927,7 +931,7 @@ export default function HomePage4() {
           <Reveal className="h4-sec-hd h4-sec-hd-center">
             <span className="h4-sec-label">Success stories</span>
             <h2>Real people. Real interviews. Real results.</h2>
-            <p>Over 1,200 job seekers have used NightHire to land their next role.</p>
+            <p>Over 1,200 job seekers have used ShortlistSetu to land their next role.</p>
           </Reveal>
           <div className="h4-testi-grid">
             {TESTIMONIALS.map((t, i) => (
@@ -977,7 +981,7 @@ export default function HomePage4() {
                   <span><FaRocket /> Interview in days, not months</span>
                 </div>
                 <h2>Your next interview starts with the right resume.</h2>
-                <p>Join 1,200+ job seekers who build smarter resumes and find better jobs with NightHire — starting free, upgrading when ready.</p>
+                <p>Join 1,200+ job seekers who build smarter resumes and find better jobs with ShortlistSetu — starting free, upgrading when ready.</p>
                 <div className="h4-cta-actions">
                   <button type="button" className="h4-cta-btn-primary" onClick={() => navigate("/signup")}>
                     Create Free Account <FaRocket />

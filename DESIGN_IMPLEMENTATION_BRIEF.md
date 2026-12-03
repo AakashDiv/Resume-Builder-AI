@@ -1,12 +1,12 @@
 # Module 1: Resume Builder Launch Brief
 
-This document explains the first deployment module for NightHire.ai. The first module should focus on the Resume Builder product experience and the public website flow that helps users understand, trust, and start using the builder.
+This document explains the first deployment module for ShortlistSetu. The first module should focus on the Resume Builder product experience and the public website flow that helps users understand, trust, and start using the builder.
 
 The goal is to redesign the home page around the real product: users can browse resume templates, build a resume, preview it live, customize design settings, and download a PDF.
 
 ## Product Understanding
 
-NightHire.ai is currently a resume builder and job-search platform. The complete platform includes resume building, templates, job search, profile setup, AI resume tools, ATS score, resume tailoring, cover letters, subscriptions, application tracking, and blog content.
+ShortlistSetu is currently a resume builder and job-search platform. The complete platform includes resume building, templates, job search, profile setup, AI resume tools, ATS score, resume tailoring, cover letters, subscriptions, application tracking, and blog content.
 
 For Module 1 deployment, the main product should be presented as:
 
@@ -471,13 +471,13 @@ The home page redesign is successful if:
 
 You are a Senior Product Manager, SaaS Architect, UX Strategist, and Technical Documentation Expert.
 
-I am building a product called NightHire.ai.
+I am building a product called ShortlistSetu.
 
 Before writing anything, understand the project context carefully.
 
 # PROJECT OVERVIEW
 
-NightHire.ai is an AI-powered job seeker platform.
+ShortlistSetu is an AI-powered job seeker platform.
 
 The project is being developed in multiple phases/modules.
 
@@ -580,7 +580,7 @@ Users can:
 
 The purpose of this document is:
 
-1. Explain what NightHire.ai currently does.
+1. Explain what ShortlistSetu currently does.
 2. Explain user flow.
 3. Explain product architecture.
 4. Help future designers understand the product.
@@ -588,7 +588,7 @@ The purpose of this document is:
 
 Do NOT write generic content.
 
-Write specifically for NightHire.ai.
+Write specifically for ShortlistSetu.
 
 ---
 
@@ -598,13 +598,13 @@ Create a complete DESIGN_IMPLEMENTATION_BRIEF.md
 
 Use the following structure.
 
-# NightHire.ai – Design & Implementation Brief
+# ShortlistSetu – Design & Implementation Brief
 
 ## 1. Product Vision
 
 Explain:
 
-* What NightHire.ai is
+* What ShortlistSetu is
 * Who it helps
 * Why it exists
 

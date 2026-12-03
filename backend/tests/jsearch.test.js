@@ -8,14 +8,17 @@ process.env.JWT_SECRET ||= "unused-test-value";
 process.env.OPENWEBNINJA_API_KEY = "placeholder-for-test";
 process.env.RAPIDAPI_KEY = "";
 process.env.JSEARCH_COUNTRY = "in";
+process.env.JOB_CACHE_DAYS = "0"; // no database in these tests
 
 const realFetch = globalThis.fetch;
 let requests = [];
 let reply;
 let fetchJobsFromJSearch;
+let executeScraper;
+let filterByPlatforms;
 
 before(async () => {
-  ({ fetchJobsFromJSearch } = await import("../services/scraper.service.js"));
+  ({ fetchJobsFromJSearch, executeScraper, filterByPlatforms } = await import("../services/scraper.service.js"));
   globalThis.fetch = async (url, options) => {
     requests.push({ url: new URL(url), headers: options.headers });
     return new Response(JSON.stringify(reply.body), { status: reply.status || 200 });
@@ -48,7 +51,36 @@ describe("JSearch through OpenWeb Ninja", () => {
     reply = { body: { data: [job] } };
     assert.equal((await fetchJobsFromJSearch({ role: "x", timeFilter: "Last 3 Days" })).jobs.length, 1);
     await fetchJobsFromJSearch({ role: "x", timeFilter: "Last 5 Days" });
-    assert.deepEqual(requests.map((item) => item.url.searchParams.get("date_posted")), ["3days", "week"]);
+    await fetchJobsFromJSearch({ role: "x", timeFilter: "Last 7 Days" });
+    assert.deepEqual(requests.map((item) => item.url.searchParams.get("date_posted")), ["3days", "week", "week"]);
+  });
+
+  it("never uses a date as the apply link", async () => {
+    reply = { body: { data: [{ job_id: "2", job_title: "Tester", job_offer_expiration_datetime_utc: "2026-12-31T00:00:00Z" }] } };
+    assert.equal((await fetchJobsFromJSearch({ role: "x" })).jobs[0].applyUrl, "");
+    reply = { body: { data: [{ job_id: "3", job_title: "Tester", apply_options: [{ publisher: "Indeed", apply_link: "https://example.test/in" }] }] } };
+    assert.equal((await fetchJobsFromJSearch({ role: "x" })).jobs[0].applyUrl, "https://example.test/in");
+  });
+
+  it("narrows results to the chosen platforms", () => {
+    const jobs = [
+      { title: "A", platform: "LinkedIn", url: "a" },
+      { title: "B", platform: "Naukri.com", url: "b" },
+      { title: "C", platform: "Some Board", url: "c", applyOptions: [{ publisher: "LinkedIn", link: "c-li" }] },
+      { title: "D", platform: "Some Board", url: "d" }
+    ];
+    const linkedin = filterByPlatforms(jobs, ["LinkedIn"]);
+    assert.deepEqual(linkedin.jobs.map((item) => item.url), ["a", "c-li"]);
+    assert.equal(linkedin.hiddenCount, 2);
+    assert.deepEqual(filterByPlatforms(jobs, ["Naukri"]).jobs.map((item) => item.title), ["B"]);
+    assert.equal(filterByPlatforms(jobs, ["LinkedIn", "Indeed", "Naukri", "Foundit", "Glassdoor"]).jobs.length, 4);
+  });
+
+  it("tells the user clearly when the search service fails", async () => {
+    reply = { status: 403, body: { message: "You are not subscribed to this API." } };
+    await assert.rejects(executeScraper({ role: "x" }), { statusCode: 502, message: /rejected our key or subscription/ });
+    reply = { status: 429, body: {} };
+    await assert.rejects(executeScraper({ role: "x" }), { statusCode: 503, message: /quota/ });
   });
 
   it("reports the provider's error", async () => {

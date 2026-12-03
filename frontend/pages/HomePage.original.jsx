@@ -169,7 +169,7 @@ export default function HomePage() {
                 ))}
               </div>
               <p style={{ fontSize: 13, color: "var(--t2)" }}>
-                <span style={{ color: "var(--cyan)", fontWeight: 700 }}>1,200+</span> job seekers already using NightHire
+                <span style={{ color: "var(--cyan)", fontWeight: 700 }}>1,200+</span> job seekers already using ShortlistSetu
               </p>
             </div>
           </div>

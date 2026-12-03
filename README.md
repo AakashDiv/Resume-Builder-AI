@@ -1,11 +1,11 @@
-# JobScraper + AI Resume Automation
+# ShortlistSetu
 
 Full-stack resume, job matching, and auto-apply platform.
 
 This project helps a candidate:
 
 - create or upload a profile/resume,
-- fetch jobs from JSearch with Python scraper fallback,
+- fetch jobs from JSearch,
 - cache job embeddings in MongoDB,
 - score jobs against the candidate profile,
 - view live ranked matches on the dashboard,
@@ -21,7 +21,7 @@ For deeper implementation notes, read [PROJECT_PROGRESS.md](./PROJECT_PROGRESS.m
 All planned integration modules are implemented locally:
 
 1. Embedding service + job embedding cache
-2. JSearch API as primary job source
+2. JSearch API as the job source
 3. Match service + live dashboard data
 4. Redis + Bull queue infrastructure
 5. Puppeteer auto-apply bot
@@ -43,9 +43,7 @@ frontend (React + Vite + Tailwind)
     ->
 backend API (Node.js + Express + MongoDB)
     ->
-JSearch API (RapidAPI)
-    ->
-Python Selenium scraper fallback
+JSearch API (OpenWeb Ninja or RapidAPI)
     ->
 OpenAI embeddings/chat or local fallback embeddings
     ->
@@ -108,8 +106,6 @@ User creates profile/resume
 User searches jobs or daily scheduler runs
         ->
 JSearch fetches jobs
-        ->
-Python scraper fallback runs if needed
         ->
 Jobs are deduped and saved
         ->
@@ -218,7 +214,7 @@ SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASS=
-EMAIL_FROM=ResumeBuilder AI <no-reply@localhost>
+EMAIL_FROM=ShortlistSetu <no-reply@localhost>
 ```
 
 Local test Pro:

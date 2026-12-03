@@ -69,7 +69,7 @@ export const env = {
   smtpSecure: process.env.SMTP_SECURE === "true",
   smtpUser: process.env.SMTP_USER || "",
   smtpPass: process.env.SMTP_PASS || "",
-  emailFrom: process.env.EMAIL_FROM || "ResumeBuilder AI <no-reply@localhost>",
+  emailFrom: process.env.EMAIL_FROM || "ShortlistSetu <no-reply@localhost>",
   planTestEmails: (process.env.PLAN_TEST_EMAILS || "").toLowerCase().split(",").map((email) => email.trim()).filter(Boolean),
   allowTestProUpgrade: process.env.ALLOW_TEST_PRO_UPGRADE === "true" || process.env.NODE_ENV === "development",
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",

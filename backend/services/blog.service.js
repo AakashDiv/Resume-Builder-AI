@@ -142,7 +142,7 @@ export async function uploadFeaturedImage(file, alt = "") {
   }
 
   const result = await uploadBuffer(file.buffer, {
-    folder: "nighthire/blog/featured",
+    folder: "shortlistsetu/blog/featured",
     resource_type: "image",
     transformation: [
       { width: 1200, height: 630, crop: "fill", gravity: "auto", quality: "auto", fetch_format: "webp" }
@@ -168,7 +168,7 @@ export async function uploadContentImage(file, alt = "") {
   }
 
   const result = await uploadBuffer(file.buffer, {
-    folder: "nighthire/blog/content",
+    folder: "shortlistsetu/blog/content",
     resource_type: "image",
     transformation: [{ width: 800, crop: "limit", quality: "auto", fetch_format: "webp" }]
   });
@@ -220,7 +220,7 @@ export async function createBlog(payload, file, user) {
     excerpt: data.excerpt || buildExcerpt(data.content),
     featuredImage: featuredImage || {},
     author: {
-      name: user?.name || "NightHire.ai Editorial Team",
+      name: user?.name || "ShortlistSetu Editorial Team",
       userId: user?._id || null
     },
     readingTime: readingTimeFor(data.content),
@@ -264,7 +264,7 @@ export async function updateBlog(blogId, payload, file, user) {
     publishedAt: willPublish ? blog.publishedAt || new Date() : null,
     author: blog.author?.userId
       ? blog.author
-      : { name: user?.name || blog.author?.name || "NightHire.ai Editorial Team", userId: user?._id || null }
+      : { name: user?.name || blog.author?.name || "ShortlistSetu Editorial Team", userId: user?._id || null }
   });
 
   if (!wasPublished && willPublish) {
@@ -306,15 +306,16 @@ function publicFilter(query = {}) {
 export async function listPublishedBlogs(query = {}) {
   const { page, limit, skip } = pageOptions(query);
   const filter = publicFilter(query);
-  const [items, total, categories] = await Promise.all([
+  const [items, total, counts] = await Promise.all([
     Blog.find(filter).select(PUBLIC_FIELDS).sort({ publishedAt: -1, createdAt: -1 }).skip(skip).limit(limit),
     Blog.countDocuments(filter),
-    Blog.distinct("category", { status: "published" })
+    Blog.aggregate([{ $match: { status: "published" } }, { $group: { _id: "$category", count: { $sum: 1 } } }])
   ]);
 
   return {
     items,
-    categories: categories.sort(),
+    categories: counts.map((item) => item._id).sort(),
+    categoryCounts: Object.fromEntries(counts.map((item) => [item._id, item.count])),
     page,
     limit,
     total,

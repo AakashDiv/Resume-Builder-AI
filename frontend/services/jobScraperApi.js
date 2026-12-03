@@ -5,18 +5,6 @@ export async function runScraper(payload) {
   return data;
 }
 
-export function getDownloadUrl(downloadPath) {
-  if (!downloadPath) return "#";
-
-  if (/^https?:\/\//i.test(downloadPath)) {
-    return downloadPath;
-  }
-
-  const baseApiUrl = api.defaults.baseURL || "http://localhost:5000/api";
-  const baseOrigin = baseApiUrl.replace(/\/api\/?$/, "");
-  return `${baseOrigin}${downloadPath}`;
-}
-
 export function exportJobsAsCsv(jobs, fileName = "jobs_export.csv") {
   if (!Array.isArray(jobs) || !jobs.length) return;
 

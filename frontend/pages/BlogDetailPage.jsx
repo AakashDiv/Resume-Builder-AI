@@ -66,8 +66,8 @@ export default function BlogDetailPage() {
             datePublished: published,
             dateModified: blog.updatedAt,
             keywords: (blog.keywords || []).join(", "),
-            author: { "@type": "Organization", name: blog.author?.name || "NightHire.ai" },
-            publisher: { "@type": "Organization", name: "NightHire.ai", logo: { "@type": "ImageObject", url: `${window.location.origin}/logo.png` } },
+            author: { "@type": "Organization", name: blog.author?.name || "ShortlistSetu" },
+            publisher: { "@type": "Organization", name: "ShortlistSetu", logo: { "@type": "ImageObject", url: `${window.location.origin}/favicon.svg` } },
             mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl }
           },
           {
@@ -88,7 +88,7 @@ export default function BlogDetailPage() {
         <h1 className="mt-3 text-4xl font-black leading-tight md:text-6xl">{blog.title}</h1>
         <p className="mt-5 text-lg leading-8 text-slate-600">{blog.excerpt}</p>
         <div className="mt-6 flex flex-wrap gap-3 text-sm font-bold text-slate-500">
-          <span>{blog.author?.name || "NightHire.ai Editorial Team"}</span>
+          <span>{blog.author?.name || "ShortlistSetu Editorial Team"}</span>
           <span>{new Date(published).toLocaleDateString()}</span>
           <span>{blog.readingTime} min read</span>
         </div>
@@ -134,7 +134,7 @@ export default function BlogDetailPage() {
           </div>
           <div className="rounded-2xl border border-cyan-100 bg-white p-5">
             <h2 className="text-lg font-black">Turn advice into a resume.</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">Use NightHire.ai to build, preview, and export an ATS-friendly resume.</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Use ShortlistSetu to build, preview, and export an ATS-friendly resume.</p>
             <Link to="/builder" className="mt-4 inline-flex rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white">
               Open Builder
             </Link>

@@ -56,6 +56,20 @@ describe("job search cache", () => {
     assert.equal((await cachedSearch(query("a"), fetcher, { userId: free })).cache.hit, true);
   });
 
+  it("remembers an empty answer for a day and does not count the first three", async () => {
+    const free = new mongoose.Types.ObjectId();
+    let asked = 0;
+    const nothing = async () => { asked += 1; return { jobs: [], skipped: false }; };
+    for (let i = 0; i < 3; i += 1) {
+      assert.equal((await cachedSearch(query(`empty${i}`), nothing, { userId: free })).cache.remaining, 2);
+    }
+    assert.equal((await cachedSearch(query("empty0"), nothing, { userId: free })).cache.hit, true);
+    assert.equal(asked, 3);
+    const saved = await JobSearchCache.findOne({ key: /^empty0\|/ }).lean();
+    assert.equal(Math.round((saved.expiresAt - saved.fetchedAt) / 3_600_000), 24);
+    assert.equal((await cachedSearch(query("empty3"), nothing, { userId: free })).cache.remaining, 1);
+  });
+
   it("does not charge for failed or unconfigured searches", async () => {
     const free = new mongoose.Types.ObjectId();
     for (let i = 0; i < 4; i += 1) {

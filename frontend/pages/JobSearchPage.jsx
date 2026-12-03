@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
 import JobActions from "../components/JobActions.jsx";
-import { exportJobsAsCsv, getDownloadUrl, normalizeJobRow, runScraper } from "../services/jobScraperApi.js";
+import { exportJobsAsCsv, normalizeJobRow, runScraper } from "../services/jobScraperApi.js";
 
 // ── Constants (unchanged) ──────────────────────────────────────────────────
 const PLATFORM_OPTIONS = ["LinkedIn", "Indeed", "Naukri", "Foundit", "Glassdoor"];
-const TIME_OPTIONS     = ["Last 24 Hours", "Last 3 Days", "Last 5 Days"];
+const TIME_OPTIONS     = ["Last 24 Hours", "Last 3 Days", "Last 7 Days"];
 const PAGE_SIZE        = 12;
 
 const initialFilters = {
   role: "", location: "",
-  platforms: ["LinkedIn"],
-  timeFilter: "Last 5 Days"
+  platforms: PLATFORM_OPTIONS,
+  timeFilter: "Last 7 Days"
 };
 
 const columns = [
@@ -31,6 +31,8 @@ const PLATFORM_META = {
   Foundit:   { color: "#E84393", icon: "F",  desc: "Monster India rebranded" },
   Glassdoor: { color: "#0CAA41", icon: "G",  desc: "Jobs + company reviews" },
 };
+
+const noteButton = { padding: "7px 14px", borderRadius: 9, border: "1px solid #2563eb", background: "#2563eb", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" };
 
 // ── helpers ────────────────────────────────────────────────────────────────
 function platformColor(p) {
@@ -117,9 +119,9 @@ function LoadingState() {
         }} />
       </div>
       <div style={{ textAlign: "center" }}>
-        <p style={{ fontSize: 15, fontWeight: 700, color: "var(--t1)", fontFamily: "Inter, Manrope, sans-serif", marginBottom: 6 }}>Scraping live jobs…</p>
+        <p style={{ fontSize: 15, fontWeight: 700, color: "var(--t1)", fontFamily: "Inter, Manrope, sans-serif", marginBottom: 6 }}>Searching live jobs…</p>
         <p style={{ fontSize: 12, color: "var(--t2)", lineHeight: 1.6, maxWidth: 300 }}>
-          JSearch API is fast (seconds). If Python fallback runs, it may take 1–2 minutes. Hang tight!
+          This usually takes a few seconds.
         </p>
       </div>
       {/* Skeleton cards */}
@@ -133,7 +135,7 @@ function LoadingState() {
   );
 }
 
-function EmptyState({ hasSearched }) {
+function EmptyState({ hasSearched, failed, hiddenCount, onShowAll }) {
   if (!hasSearched) return (
     <div style={{ padding: "56px 24px", textAlign: "center" }}>
       <div style={{ fontSize: 48, marginBottom: 16 }}>🔎</div>
@@ -160,8 +162,15 @@ function EmptyState({ hasSearched }) {
   return (
     <div style={{ padding: "48px 24px", textAlign: "center" }}>
       <div style={{ fontSize: 36, marginBottom: 12 }}>😕</div>
-      <p style={{ fontSize: 15, fontWeight: 700, color: "var(--t1)", marginBottom: 6 }}>No jobs found</p>
-      <p style={{ fontSize: 13, color: "var(--t2)" }}>Try a different role, location, or add more platforms.</p>
+      <p style={{ fontSize: 15, fontWeight: 700, color: "var(--t1)", marginBottom: 6 }}>{failed ? "Search did not complete" : "No jobs found"}</p>
+      <p style={{ fontSize: 13, color: "var(--t2)" }}>
+        {failed
+          ? "See the message above."
+          : hiddenCount
+            ? `${hiddenCount === 1 ? "1 job was" : `${hiddenCount} jobs were`} found on sites you did not select.`
+            : "Try a different role, location or time filter."}
+      </p>
+      {!failed && hiddenCount ? <button type="button" onClick={onShowAll} style={{ ...noteButton, marginTop: 14 }}>Show all sites</button> : null}
     </div>
   );
 }
@@ -268,12 +277,13 @@ function JobCard({ job, index }) {
 export default function JobSearchPage() {
   const [filters, setFilters]           = useState(initialFilters);
   const [jobs, setJobs]                 = useState([]);
-  const [downloadPath, setDownloadPath] = useState("");
+  const [hiddenCount, setHiddenCount]   = useState(0);
   const [searchSummary, setSearchSummary] = useState(null);
   const [cache, setCache] = useState(null);
   const [loading, setLoading]           = useState(false);
   const [error, setError]               = useState("");
   const [success, setSuccess]           = useState(false);
+  const [searchedPlatforms, setSearchedPlatforms] = useState([]);
   const [hasSearched, setHasSearched]   = useState(false);
   const [toast, setToast]               = useState(null);
   const [sortBy, setSortBy]             = useState("platform");
@@ -314,30 +324,36 @@ export default function JobSearchPage() {
   }
 
   // ── handlers (unchanged logic) ─────────────────────────────────────────
-  async function handleSearch({ refresh = false } = {}) {
-    if (!filters.platforms.length || loading) return;
-    setLoading(true); setError(""); setSuccess(false); setHasSearched(true);
+  async function handleSearch({ refresh = false, platforms = filters.platforms } = {}) {
+    if (!platforms.length || loading) return;
+    setLoading(true); setError(""); setSuccess(false); setHasSearched(true); setToast(null);
     try {
-      const data       = await runScraper({ ...filters, refresh });
+      const data       = await runScraper({ ...filters, platforms, refresh });
       setCache(data.cache || null);
       const normalized = Array.isArray(data.jobs) ? data.jobs.map(normalizeJobRow) : [];
       setJobs(normalized);
-      setDownloadPath(data.downloadUrl || "");
+      setHiddenCount(data.hiddenCount || 0);
+      setSearchedPlatforms(platforms);
       setSearchSummary({
         savedJobsCount:   data.savedJobsCount   || 0,
         matchedJobsCount: data.matchedJobsCount || 0,
         autoQueuedCount:  data.autoQueuedCount  || 0,
       });
       setSuccess(true); setPage(1);
-      setToast({ type: "success", message: `Found ${normalized.length} jobs across ${filters.platforms.length} platform(s).` });
+      if (normalized.length) setToast({ type: "success", message: `Found ${normalized.length} ${normalized.length === 1 ? "job" : "jobs"}.` });
     } catch (err) {
-      const msg = err?.response?.data?.message || "Failed to run scraper";
-      setError(msg); setToast({ type: "error", message: msg });
+      const msg = err?.response?.data?.message || "The search could not be completed. Please try again.";
+      setError(msg); setJobs([]); setCache(null); setSearchSummary(null); setHiddenCount(0);
     } finally { setLoading(false); }
   }
 
+  function showAllSites() {
+    setFilters(prev => ({ ...prev, platforms: PLATFORM_OPTIONS }));
+    handleSearch({ platforms: PLATFORM_OPTIONS }); // the same search, so it comes from the saved copy
+  }
+
   function clearFilters() {
-    setFilters(initialFilters); setJobs([]); setDownloadPath(""); setSearchSummary(null);
+    setFilters(initialFilters); setJobs([]); setHiddenCount(0); setSearchSummary(null);
     setError(""); setSuccess(false); setPage(1); setHasSearched(false); setCache(null);
   }
 
@@ -354,12 +370,12 @@ export default function JobSearchPage() {
           borderRadius: 16, padding: 20, position: "sticky", top: 80,
         }}>
           <div style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--cyan)", marginBottom: 6 }}>JOB SCRAPER</p>
+            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--cyan)", marginBottom: 6 }}>JOB SEARCH</p>
             <h3 style={{ fontSize: 17, fontWeight: 800, fontFamily: "Inter, Manrope, sans-serif", color: "var(--t1)", marginBottom: 4 }}>
               Smart Job Search
             </h3>
             <p style={{ fontSize: 11, color: "var(--t3)", lineHeight: 1.5 }}>
-              Pulls live listings from JSearch API + Python scraper fallback
+              Live listings from job sites across the web
             </p>
           </div>
 
@@ -411,6 +427,9 @@ export default function JobSearchPage() {
                 />
               ))}
             </div>
+            {filters.platforms.length === PLATFORM_OPTIONS.length && (
+              <p style={{ fontSize: 11, color: "var(--t3)", marginTop: 6 }}>With all selected, jobs from other sites are shown too.</p>
+            )}
             {filters.platforms.length === 0 && (
               <p style={{ fontSize: 11, color: "#f87171", marginTop: 6 }}>Select at least one platform</p>
             )}
@@ -482,7 +501,7 @@ export default function JobSearchPage() {
                 {success ? `${jobs.length} Jobs Found` : "Job Results"}
               </h4>
               <p style={{ fontSize: 11, color: "var(--t3)" }}>
-                {success ? `Scraped from ${filters.platforms.join(", ")}` : "Run a search to load jobs"}
+                {!success ? "Run a search to load jobs" : searchedPlatforms.length === PLATFORM_OPTIONS.length ? "From all sites" : `Filtered to ${searchedPlatforms.join(", ")}`}
               </p>
             </div>
 
@@ -514,19 +533,6 @@ export default function JobSearchPage() {
               >
                 CSV ↓
               </button>
-              <a
-                href={downloadPath ? getDownloadUrl(downloadPath) : "#"}
-                style={{
-                  padding: "7px 12px", borderRadius: 9, fontSize: 12, fontWeight: 700,
-                  textDecoration: "none", transition: "all 0.15s",
-                  background: downloadPath ? "linear-gradient(135deg, #2563EB, #1d4ed8)" : "var(--bg-card2)",
-                  border: downloadPath ? "none" : "1px solid var(--border)",
-                  color: downloadPath ? "#fff" : "var(--t3)",
-                  pointerEvents: downloadPath ? "auto" : "none",
-                }}
-              >
-                Excel ↓
-              </a>
             </div>
           </div>
 
@@ -556,6 +562,13 @@ export default function JobSearchPage() {
             </div>
           ) : null}
 
+          {success && jobs.length > 0 && hiddenCount > 0 ? (
+            <div role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 12, padding: "11px 16px", fontSize: 13, color: "var(--t2)" }}>
+              <span>{hiddenCount === 1 ? "1 more job is" : `${hiddenCount} more jobs are`} from sites you did not select.</span>
+              <button type="button" onClick={showAllSites} disabled={loading} style={noteButton}>Show all sites</button>
+            </div>
+          ) : null}
+
           {/* Results body */}
           <div style={{
             background: "var(--bg-card)", border: "1px solid var(--border)",
@@ -564,7 +577,7 @@ export default function JobSearchPage() {
             {loading ? (
               <LoadingState />
             ) : !jobs.length ? (
-              <EmptyState hasSearched={hasSearched} />
+              <EmptyState hasSearched={hasSearched} failed={Boolean(error)} hiddenCount={hiddenCount} onShowAll={showAllSites} />
             ) : view === "cards" ? (
               <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                 {visibleRows.map((job, i) => (

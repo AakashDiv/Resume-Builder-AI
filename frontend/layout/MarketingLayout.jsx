@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isAuthenticated } from "../services/authStorage.js";
-import { DEFAULT_HOMEPAGE_TEMPLATE, HOMEPAGE_TEMPLATES } from "../data/homepageTemplates.js";
 import "./MarketingLayout.css";
+import { BrandName, LogoMark } from "../components/Brand.jsx";
 
 const navItems = [
   { label: "Features",  to: "/features" },
@@ -20,13 +20,11 @@ const footerColumns = [
 export default function MarketingLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
   const authed   = isAuthenticated();
   const [darkMode, setDarkMode] = useState(() => {
     const stored = localStorage.getItem("resume_builder_theme");
     return stored ? stored === "dark" : false;
   });
-  const selectedHomepage = searchParams.get("homepage") || localStorage.getItem("selected_homepage_template") || DEFAULT_HOMEPAGE_TEMPLATE;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -44,20 +42,6 @@ export default function MarketingLayout() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  const homepageSelect = (
-    <select
-      value={selectedHomepage}
-      onChange={handleHomepageChange}
-      aria-label="Select homepage template"
-      title="Select homepage template"
-      className={`site-select${location.pathname === "/" ? " is-home" : ""}`}
-    >
-      {HOMEPAGE_TEMPLATES.map((template) => (
-        <option key={template.id} value={template.id}>{template.label}</option>
-      ))}
-    </select>
-  );
-
   const authButtons = authed ? (
     <button type="button" onClick={() => navigate("/app/dashboard")} className="btn-primary site-btn">Dashboard →</button>
   ) : (
@@ -67,12 +51,6 @@ export default function MarketingLayout() {
     </>
   );
 
-  function handleHomepageChange(event) {
-    const nextTemplate = event.target.value;
-    localStorage.setItem("selected_homepage_template", nextTemplate);
-    navigate(`/?homepage=${nextTemplate}`);
-  }
-
   return (
     <div className={`site-shell ${darkMode ? "theme-dark" : "theme-light"}`} style={{ background: "var(--bg)", color: "var(--t1)", minHeight: "100vh" }}>
 
@@ -80,12 +58,11 @@ export default function MarketingLayout() {
       <header className="site-header">
         <div className="site-nav">
           <Link to="/" className="site-logo">
-            <span className="site-logo-mark">N</span>
-            <span className="site-logo-name">NightHire<em>.</em>ai</span>
+            <LogoMark className="site-logo-mark" />
+            <span className="site-logo-name"><BrandName /></span>
           </Link>
 
           <nav className="site-links" aria-label="Main">
-            {homepageSelect}
             {navItems.map((item) => (
               <NavLink key={item.label} to={item.to} className={({ isActive }) => (isActive ? "is-active" : "")}>{item.label}</NavLink>
             ))}
@@ -124,7 +101,6 @@ export default function MarketingLayout() {
                   <NavLink key={item.label} to={item.to} className={({ isActive }) => (isActive ? "is-active" : "")}>{item.label}<span aria-hidden="true">→</span></NavLink>
                 ))}
               </nav>
-              <label className="site-menu-field">Homepage style{homepageSelect}</label>
               <div className="site-menu-auth">{authButtons}</div>
             </div>
           </>
@@ -139,8 +115,8 @@ export default function MarketingLayout() {
           <div className="site-footer-grid">
             <div className="site-footer-brand">
               <Link to="/" className="site-logo">
-                <span className="site-logo-mark">N</span>
-                <span className="site-logo-name">NightHire<em>.</em>ai</span>
+                <LogoMark className="site-logo-mark" />
+                <span className="site-logo-name"><BrandName /></span>
               </Link>
               <p>AI-powered job search platform for Indian job seekers. Build, optimize, and apply smarter.</p>
               <span className="site-footer-tag">Made in India</span>
@@ -153,7 +129,7 @@ export default function MarketingLayout() {
             ))}
           </div>
           <div className="site-footer-bottom">
-            <p>© {new Date().getFullYear()} NightHire.ai — All rights reserved</p>
+            <p>© {new Date().getFullYear()} ShortlistSetu — All rights reserved</p>
             <p>Build · Score · Apply · Track</p>
           </div>
         </div>

@@ -1,5 +1,6 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
+import { LogoMark } from "../components/Brand.jsx";
 
 const SIDEBAR_ITEMS = [
   {
@@ -79,28 +80,13 @@ export default function AdminLayout() {
         }}
       >
         <div style={{ padding: "22px 20px 18px", borderBottom: "1px solid #1e293b" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-                borderRadius: 8,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0
-              }}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-            </div>
+          <Link to="/admin/dashboard" aria-label="ShortlistSetu admin dashboard" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+            <LogoMark size={32} style={{ flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#f8fafc", lineHeight: 1.2 }}>NightHire</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#f8fafc", lineHeight: 1.2 }}>ShortlistSetu</div>
               <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.2 }}>Admin Panel</div>
             </div>
-          </div>
+          </Link>
         </div>
 
         <nav style={{ flex: 1, padding: "8px 0" }}>

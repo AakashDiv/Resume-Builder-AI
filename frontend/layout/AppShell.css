@@ -1,6 +1,6 @@
 /* App menu: one design on every page, with an icon-only form the user can switch to. */
-.app26-shell .app-brand { display: flex; align-items: center; gap: 10px; height: 56px; flex: 0 0 56px; padding: 0 19px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
-.app26-shell .app-brand-mark { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 9px; background: var(--brand-grad); color: #fff; font-family: Inter, Manrope, sans-serif; font-size: 15px; font-weight: 800; }
+.app26-shell .app-brand { color: var(--t1); text-decoration: none; display: flex; align-items: center; gap: 10px; height: 56px; flex: 0 0 56px; padding: 0 19px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
+.app26-shell .app-brand-mark { width: 34px; height: 34px; flex: 0 0 34px; }
 .app26-shell .app-brand strong { display: block; font-family: Inter, Manrope, sans-serif; font-size: 15px; line-height: 1.2; }
 .app26-shell .app-brand small { display: block; color: var(--t3); font-size: 10px; }
 

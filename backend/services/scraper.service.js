@@ -1,19 +1,6 @@
-import path from "path";
-import fs from "fs";
-import { spawn } from "child_process";
-import { fileURLToPath } from "url";
-import xlsx from "xlsx";
 import { env } from "../config/env.js";
+import ApiError from "../utils/ApiError.js";
 import { cachedSearch } from "./jobSearchCache.service.js";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const ROOT_DIR = path.resolve(__dirname, "..", "..");
-const SCRAPER_DIR = path.resolve(ROOT_DIR, "scraper");
-const WRAPPER_PATH = path.resolve(SCRAPER_DIR, "run_scraper_wrapper.py");
-const OUTPUT_DIR = path.resolve(ROOT_DIR, "backend", "tmp");
-
-fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
 function cleanText(value) {
   return String(value || "")
@@ -48,14 +35,19 @@ function buildSalary(job = {}) {
   ].filter(Boolean).join(" "));
 }
 
+/* The other sites where the same posting can be applied to. */
+function readApplyOptions(job = {}) {
+  if (!Array.isArray(job.apply_options)) return [];
+  return job.apply_options
+    .map((option) => ({ publisher: cleanText(option?.publisher), link: cleanText(option?.apply_link) }))
+    .filter((option) => option.publisher && option.link)
+    .slice(0, 10);
+}
+
 function normalizeJSearchJob(job = {}) {
+  const applyOptions = readApplyOptions(job);
   const externalId = cleanText(job.job_id || job.job_apply_link || job.job_google_link);
-  const applyUrl = cleanText(
-    job.job_apply_link ||
-    job.job_google_link ||
-    job.job_offer_expiration_datetime_utc ||
-    ""
-  );
+  const applyUrl = cleanText(job.job_apply_link || job.job_google_link || applyOptions[0]?.link || "");
 
   return {
     externalId,
@@ -67,6 +59,7 @@ function normalizeJSearchJob(job = {}) {
     salary: buildSalary(job),
     applyUrl,
     url: applyUrl,
+    applyOptions,
     source: "JSearch",
     datePosted: job.job_posted_at_datetime_utc || "",
     posted_at: job.job_posted_at_datetime_utc || job.job_posted_at_timestamp || "",
@@ -104,7 +97,8 @@ function mapTimeFilterToJSearch(timeFilter = "") {
   const value = String(timeFilter).toLowerCase();
   if (value.includes("24") || value.includes("today")) return "today";
   if (/\b3\s*d/.test(value)) return "3days";
-  if (value.includes("5") || value.includes("week")) return "week";
+  // JSearch has no 5 day filter; anything of that length is its "week".
+  if (/\b[57]\s*d/.test(value) || value.includes("week")) return "week";
   if (value.includes("month")) return "month";
   return "all";
 }
@@ -136,7 +130,7 @@ function buildJSearchQuery(role = "", location = "") {
   return locationText ? `${roleText} jobs in ${locationText}` : `${roleText} jobs`;
 }
 
-export async function fetchJobsFromJSearch({ role = "", location = "", timeFilter = "Last 5 Days", country = env.jsearchCountry } = {}) {
+export async function fetchJobsFromJSearch({ role = "", location = "", timeFilter = "Last 7 Days", country = env.jsearchCountry } = {}) {
   const provider = jsearchProvider();
   if (!provider) {
     return {
@@ -164,7 +158,7 @@ export async function fetchJobsFromJSearch({ role = "", location = "", timeFilte
 
   if (!response.ok) {
     const message = payload?.message || payload?.error || `JSearch request failed with status ${response.status}`;
-    throw new Error(message);
+    throw Object.assign(new Error(message), { providerStatus: response.status });
   }
 
   const rows = Array.isArray(payload?.data) ? payload.data : payload?.data?.jobs;
@@ -185,120 +179,74 @@ export async function fetchJobsFromJSearch({ role = "", location = "", timeFilte
   };
 }
 
-function runProcess(command, args, cwd) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd, shell: false });
-    let stdout = "";
-    let stderr = "";
+/* The platforms offered on the search page. */
+const PLATFORM_KEYS = ["linkedin", "indeed", "naukri", "foundit", "glassdoor"];
 
-    child.stdout.on("data", (chunk) => {
-      stdout += chunk.toString();
-    });
+const plain = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-    child.stderr.on("data", (chunk) => {
-      stderr += chunk.toString();
-    });
+/*
+ * JSearch cannot be asked for particular sites, so its answer is narrowed here.
+ * A posting from elsewhere is kept when it can also be applied to on a chosen site.
+ * Choosing every platform (or none) shows everything, including other sites.
+ */
+export function filterByPlatforms(jobs = [], platforms = []) {
+  const wanted = PLATFORM_KEYS.filter((key) => (platforms || []).some((name) => plain(name) === key));
+  const showAll = !wanted.length || wanted.length === PLATFORM_KEYS.length;
+  const chosen = (publisher) => wanted.some((key) => plain(publisher).includes(key));
+  const shown = [];
 
-    child.on("error", (error) => reject(error));
-    child.on("close", (code) => {
-      if (code === 0) {
-        resolve({ stdout, stderr });
-        return;
-      }
-      reject(new Error(`Scraper exited with code ${code}: ${stderr || stdout}`));
-    });
-  });
+  for (const { applyOptions = [], ...job } of jobs) {
+    if (showAll || chosen(job.platform)) {
+      shown.push(job);
+      continue;
+    }
+    const option = applyOptions.find((item) => chosen(item.publisher));
+    if (option) shown.push({ ...job, platform: option.publisher, applyUrl: option.link, url: option.link });
+  }
+
+  return { jobs: shown, hiddenCount: jobs.length - shown.length };
 }
 
-function parseExcel(filePath) {
-  const workbook = xlsx.readFile(filePath);
-  const sheetName = workbook.SheetNames[0];
-  if (!sheetName) return [];
-  return xlsx.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
+/* A saved answer to a "recent jobs" search goes out of date much sooner than a broad one. */
+function savedCopyMaxHours(timeFilter) {
+  return { today: 24, "3days": 72 }[mapTimeFilterToJSearch(timeFilter)];
 }
 
-export async function executeScraper({ role = "", location = "", platforms = ["LinkedIn"], timeFilter = "Last 5 Days", userId, plan, refresh = false }) {
-  let jsearchResult = {
-    jobs: [],
-    skipped: false,
-    error: ""
-  };
+/* What the user is told when the search service fails. The real reason is only logged. */
+function explainFailure(error) {
+  const status = error.providerStatus;
+  if (status === 401 || status === 403) {
+    return new ApiError(502, "Job search is unavailable because the search service rejected our key or subscription.");
+  }
+  if (status === 429) {
+    return new ApiError(503, "Job search has reached the search service's quota. Please try again later.");
+  }
+  if (error.name === "TimeoutError" || error.name === "AbortError") {
+    return new ApiError(504, "The job search took too long. Please try again.");
+  }
+  return new ApiError(502, "The job search service is not responding. Please try again in a few minutes.");
+}
 
+export async function executeScraper({ role = "", location = "", platforms = [], timeFilter = "Last 7 Days", userId, plan, refresh = false }) {
+  let result;
   try {
-    jsearchResult = await cachedSearch({ role, location, timeFilter }, fetchJobsFromJSearch, { userId, plan, refresh });
+    result = await cachedSearch({ role, location, timeFilter }, fetchJobsFromJSearch, {
+      userId,
+      plan,
+      refresh,
+      maxAgeHours: savedCopyMaxHours(timeFilter)
+    });
   } catch (error) {
-    if (error.statusCode === 429) throw error; // the user's own daily limit
-    jsearchResult = {
-      jobs: [],
-      skipped: false,
-      error: error.message || "JSearch request failed"
-    };
+    if (error instanceof ApiError) throw error; // the user's own daily limit
+    console.warn("[job-search]", error.providerStatus || error.name, error.message);
+    throw explainFailure(error);
   }
 
-  if (jsearchResult.jobs?.length) {
-    return {
-      jobs: dedupeJobs(jsearchResult.jobs),
-      outputPath: "",
-      outputFileName: "",
-      stdout: "",
-      stderr: "",
-      source: "jsearch",
-      cache: jsearchResult.cache,
-      jsearch: {
-        count: jsearchResult.jobs.length,
-        skipped: false,
-        request: jsearchResult.request
-      },
-      fallback: {
-        used: false,
-        reason: ""
-      }
-    };
+  if (result.skipped) {
+    console.warn("[job-search]", result.reason);
+    throw new ApiError(503, "Job search is not set up on this server yet.");
   }
 
-  const safeRole = String(role || "jobs")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "") || "jobs";
-
-  const outputFileName = `${safeRole}_${Date.now()}.xlsx`;
-  const outputPath = path.resolve(OUTPUT_DIR, outputFileName);
-
-  const args = [
-    WRAPPER_PATH,
-    "--role",
-    String(role || ""),
-    "--location",
-    String(location || ""),
-    "--platforms",
-    Array.isArray(platforms) && platforms.length ? platforms.join(",") : "LinkedIn",
-    "--time-filter",
-    String(timeFilter || "Last 5 Days"),
-    "--output-file",
-    outputPath
-  ];
-
-  const processResult = await runProcess(env.pythonBin, args, ROOT_DIR);
-
-  if (!fs.existsSync(outputPath)) {
-    throw new Error("Scraper finished but output file was not generated.");
-  }
-
-  return {
-    jobs: dedupeJobs(parseExcel(outputPath)),
-    outputPath,
-    outputFileName,
-    source: "python",
-    jsearch: {
-      count: 0,
-      skipped: Boolean(jsearchResult.skipped),
-      error: jsearchResult.error || "",
-      reason: jsearchResult.reason || ""
-    },
-    fallback: {
-      used: true,
-      reason: jsearchResult.error || jsearchResult.reason || "JSearch returned no jobs"
-    },
-    ...processResult
-  };
+  const { jobs, hiddenCount } = filterByPlatforms(dedupeJobs(result.jobs), platforms);
+  return { jobs, hiddenCount, source: "jsearch", cache: result.cache };
 }

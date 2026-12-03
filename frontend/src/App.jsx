@@ -1,7 +1,7 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { isAuthenticated } from "../services/authStorage.js";
-import HomePage from "../pages/HomePage.jsx";
+import HomePage from "../pages/HomePage4.jsx";
 import ProtectedRoute from "../layout/ProtectedRoute.jsx";
 import PublicRoute from "../layout/PublicRoute.jsx";
 import AppShell from "../layout/AppShell.jsx";

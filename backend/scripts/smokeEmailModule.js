@@ -3,7 +3,7 @@ import { sendEmail } from "../services/emailService.js";
 async function main() {
   const result = await sendEmail({
     to: "local-test@example.com",
-    subject: "ResumeBuilder AI email smoke test",
+    subject: "ShortlistSetu email smoke test",
     text: "Email service dry-run is working.",
     html: "<p>Email service dry-run is working.</p>"
   });

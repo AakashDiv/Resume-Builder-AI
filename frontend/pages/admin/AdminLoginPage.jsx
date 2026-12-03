@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 import { adminAuthLogin } from "../../services/adminBlogApi.js";
+import { LogoMark } from "../../components/Brand.jsx";
 
 export default function AdminLoginPage() {
   const { isAdminAuthenticated, adminLogin } = useAdminAuth();
@@ -54,24 +55,11 @@ export default function AdminLoginPage() {
         }}
       >
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <div
-            style={{
-              width: 60,
-              height: 60,
-              background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-              borderRadius: 16,
-              margin: "0 auto 18px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center"
-            }}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
+          <a href="/" aria-label="ShortlistSetu home" style={{ display: "inline-block", marginBottom: 14 }}>
+            <LogoMark size={60} />
+          </a>
           <h1 style={{ fontSize: 24, fontWeight: 700, color: "#0f172a", margin: "0 0 6px" }}>Admin Portal</h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: 0 }}>Sign in to manage blog content</p>
+          <p style={{ fontSize: 14, color: "#64748b", margin: 0 }}>Sign in to manage ShortlistSetu blog content</p>
         </div>
 
         {error && (

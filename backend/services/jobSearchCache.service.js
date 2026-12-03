@@ -8,6 +8,8 @@ import ApiError from "../utils/ApiError.js";
 import { env } from "../config/env.js";
 
 const HOUR = 60 * 60 * 1000;
+const EMPTY_RESULT_HOURS = 24;
+const UNCHARGED_EMPTY_PER_DAY = 3; // capped, because the provider still bills an empty search
 
 const tidy = (value) => String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -46,7 +48,14 @@ async function reserveSearch(userId, plan) {
     await release();
     throw new ApiError(429, `You have used today's ${limit} new searches. Saved searches still work, or try again tomorrow.`);
   }
-  return { release, remaining: limit - usage.count };
+  const refundEmpty = () =>
+    quietly(() =>
+      SearchUsage.findOneAndUpdate(
+        { ...filter, emptyRefunds: { $not: { $gte: UNCHARGED_EMPTY_PER_DAY } } },
+        { $inc: { count: -1, emptyRefunds: 1 } }
+      )
+    );
+  return { release, refundEmpty, remaining: limit - usage.count };
 }
 
 /*
@@ -77,17 +86,23 @@ export async function cachedSearch(query, fetcher, { userId, plan, refresh = fal
     return result;
   }
 
+  const found = result.jobs?.length || 0;
+  let remaining = allowance?.remaining;
+  if (!found && (await allowance?.refundEmpty())) remaining += 1;
+
   const fetchedAt = new Date();
-  if (result.jobs?.length && env.jobCacheDays > 0) {
-    const jobs = result.jobs.map((job) => ({ ...job, description: String(job.description || "").slice(0, 5000) }));
+  if (env.jobCacheDays > 0) {
+    // "Nothing found" is remembered too, but only for a day.
+    const keepHours = found ? env.jobCacheDays * 24 : EMPTY_RESULT_HOURS;
+    const jobs = (result.jobs || []).map((job) => ({ ...job, description: String(job.description || "").slice(0, 5000) }));
     await quietly(() =>
       JobSearchCache.updateOne(
         { key },
-        { jobs, fetchedAt, expiresAt: new Date(fetchedAt.getTime() + env.jobCacheDays * 24 * HOUR) },
+        { jobs, fetchedAt, expiresAt: new Date(fetchedAt.getTime() + keepHours * HOUR) },
         { upsert: true }
       )
     );
   }
 
-  return { ...result, cache: { hit: false, fetchedAt, ...(allowance ? { remaining: allowance.remaining } : {}) } };
+  return { ...result, cache: { hit: false, fetchedAt, ...(allowance ? { remaining } : {}) } };
 }

@@ -1,8 +1,9 @@
 import "./AppShell.css";
 import { useEffect, useMemo, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { clearToken } from "../services/authStorage.js";
 import { fetchCurrentUser } from "../services/authApi.js";
+import { BrandName, LogoMark } from "../components/Brand.jsx";
 
 const ICONS = {
   dashboard:       "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
@@ -130,13 +131,13 @@ export default function AppShell() {
         transition: "transform 0.2s ease, visibility 0.2s, width 0.2s ease",
       }}>
 
-        <div className="app-brand">
-          <span className="app-brand-mark">N</span>
+        <Link to="/app/dashboard" className="app-brand" aria-label="ShortlistSetu dashboard">
+          <LogoMark className="app-brand-mark" size={34} />
           <div className="app-nav-label">
-            <strong>NightHire<span style={{ color: "var(--cyan)" }}>.</span>ai</strong>
+            <strong><BrandName /></strong>
             <small>AI Career Suite</small>
           </div>
-        </div>
+        </Link>
 
         <nav className="app-menu" aria-label="Main">
           {menuItems.filter((item) => !item.adminOnly || role === "admin").map((item) => (

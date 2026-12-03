@@ -40,7 +40,7 @@ export default function LoginPage() {
         background: "radial-gradient(circle, rgba(34,211,238,0.07) 0%, transparent 70%)",
         pointerEvents: "none"
       }} />
-      <AuthCard title="Welcome back" subtitle="Sign in to your NightHire account.">
+      <AuthCard title="Welcome back" subtitle="Sign in to your ShortlistSetu account.">
         {expired ? (
           <p role="status" style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 10, fontSize: 13, background: "rgba(251,191,36,0.12)", border: "1px solid rgba(251,191,36,0.35)", color: "#b45309" }}>
             Your session has expired. Please log in again.

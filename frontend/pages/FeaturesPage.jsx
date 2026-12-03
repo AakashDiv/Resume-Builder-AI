@@ -258,7 +258,7 @@ export default function FeaturesPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="h4-page ft-page">
-        <Seo title="Features" description="Resume builder, ATS score, tailoring, job search, cover letters and application tracking in NightHire.ai." />
+        <Seo title="Features" description="Resume builder, ATS score, tailoring, job search, cover letters and application tracking in ShortlistSetu." />
         <motion.div className="ft-progress" style={{ scaleX: progress }} aria-hidden="true" />
 
         <section className="ft-hero">

@@ -20,16 +20,7 @@
   padding: 0 24px;
 }
 .site-logo { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; color: var(--t1); text-decoration: none; }
-.site-logo-mark {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--brand-grad);
-  color: #fff;
-  font: 800 16px/1 Inter, Manrope, sans-serif;
-}
+.site-logo-mark { width: 36px; height: 36px; flex: 0 0 36px; }
 .site-logo-name { font: 700 18px/1 Inter, Manrope, sans-serif; white-space: nowrap; }
 .site-logo-name em { color: var(--cyan); font-style: normal; }
 
@@ -39,18 +30,6 @@
 .site-links a:hover, .site-links a.is-active { color: var(--t1); }
 .site-links a:hover::after, .site-links a.is-active::after { transform: scaleX(1); }
 
-.site-select {
-  width: 130px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--border2);
-  border-radius: 10px;
-  background: var(--bg-card2);
-  color: var(--t1);
-  font: 700 13px Inter, Manrope, sans-serif;
-  cursor: pointer;
-}
-.site-select.is-home { background: rgba(34, 211, 238, 0.08); }
 
 .site-actions, .site-auth { display: flex; align-items: center; gap: 8px; }
 .site-btn { padding: 9px 16px !important; font-size: 13px !important; white-space: nowrap; }
@@ -94,7 +73,6 @@
 .site-menu nav a { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; border-radius: 11px; color: var(--t1); font-size: 15px; font-weight: 700; text-decoration: none; }
 .site-menu nav a span { color: var(--t3); }
 .site-menu nav a:hover, .site-menu nav a.is-active { background: rgba(34, 211, 238, 0.1); }
-.site-menu-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-top: 1px solid var(--border); color: var(--t2); font-size: 13px; font-weight: 700; }
 .site-menu-auth { display: none; gap: 10px; }
 .site-menu-auth > button { flex: 1; justify-content: center; padding: 12px !important; font-size: 14px !important; }
 

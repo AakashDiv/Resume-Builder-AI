@@ -32,15 +32,11 @@ export const runScraper = asyncHandler(async (req, res) => {
   }
 
   res.status(200).json({
-    message: "Scraper completed successfully",
+    message: "Search completed",
     jobs: data.jobs,
-    outputPath: data.outputPath,
-    downloadUrl: data.outputFileName ? `/downloads/${data.outputFileName}` : "",
-    stdout: data.stdout,
+    hiddenCount: data.hiddenCount,
     source: data.source,
     cache: data.cache,
-    jsearch: data.jsearch,
-    fallback: data.fallback,
     savedJobsCount: savedJobs.length,
     matchedJobsCount: matchSummary.matchesComputed,
     autoQueuedCount: matchSummary.autoQueuedCount

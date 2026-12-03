@@ -102,7 +102,7 @@ const blogSchema = new mongoose.Schema(
       default: "Article"
     },
     author: {
-      name: { type: String, trim: true, default: "NightHire.ai Editorial Team" },
+      name: { type: String, trim: true, default: "ShortlistSetu Editorial Team" },
       userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null }
     },
     status: {

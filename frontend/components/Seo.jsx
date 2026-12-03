@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet-async";
 
-const SITE_NAME = "NightHire.ai";
-const DEFAULT_DESCRIPTION = "Build ATS-friendly resumes, improve job applications, and search smarter with NightHire.ai.";
+const SITE_NAME = "ShortlistSetu";
+const DEFAULT_DESCRIPTION = "Build ATS-friendly resumes, improve job applications, and search smarter with ShortlistSetu.";
 
 export default function Seo({
   title = SITE_NAME,
