@@ -5,6 +5,20 @@ export async function runScraper(payload) {
   return data;
 }
 
+export async function fetchSearchHistory() {
+  const { data } = await api.get("/scraper/history");
+  return data.searches || [];
+}
+
+export async function fetchSearchHistoryEntry(id) {
+  const { data } = await api.get(`/scraper/history/${id}`);
+  return data.search;
+}
+
+export async function deleteSearchHistoryEntry(id) {
+  await api.delete(`/scraper/history/${id}`);
+}
+
 export function exportJobsAsCsv(jobs, fileName = "jobs_export.csv") {
   if (!Array.isArray(jobs) || !jobs.length) return;
 
@@ -40,6 +54,7 @@ export function normalizeJobRow(row) {
     source: row.source || row.source_keyword || row.portal || "",
     posted_at: row.posted_at || row.date_posted || "",
     url: row.url || row.job_url || "",
-    description: row.description || row.job_description_summary || ""
+    description: row.description || row.job_description_summary || "",
+    contact: row.contact || null
   };
 }

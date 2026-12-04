@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import JobActions from "../components/JobActions.jsx";
-import { exportJobsAsCsv, normalizeJobRow, runScraper } from "../services/jobScraperApi.js";
+import SearchHistory from "../components/SearchHistory.jsx";
+import { deleteSearchHistoryEntry, exportJobsAsCsv, fetchSearchHistory, fetchSearchHistoryEntry, normalizeJobRow, runScraper } from "../services/jobScraperApi.js";
 
 // ── Constants (unchanged) ──────────────────────────────────────────────────
 const PLATFORM_OPTIONS = ["LinkedIn", "Indeed", "Naukri", "Foundit", "Glassdoor"];
@@ -49,6 +50,22 @@ function timeAgo(str) {
   if (d === 1) return "Yesterday";
   if (d < 30)  return `${d}d ago`;
   return new Date(str).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+const cityName = (city) => city.replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+/* Says where the jobs on screen came from. */
+function describeResult(cache) {
+  const when = new Date(cache.fetchedAt).toLocaleString();
+  const left = cache.remaining !== undefined ? ` ${cache.remaining} new ${cache.remaining === 1 ? "search" : "searches"} left today.` : "";
+  const places = cache.cities?.map(cityName).join(", ");
+  if (cache.apiEmpty) {
+    const saved = places ? ` Showing saved jobs for ${places}.` : "";
+    return `No new jobs came back for this search.${saved} Try again after 24 hours, or search now.${left}`;
+  }
+  if (places) return `Saved jobs for ${places}, last updated ${when}. No search credit used.`;
+  if (cache.hit) return `Saved result from ${when}. No search credit used. Older jobs may have closed.`;
+  return `Fresh result.${left}`;
 }
 
 // ── sub-components ─────────────────────────────────────────────────────────
@@ -135,7 +152,7 @@ function LoadingState() {
   );
 }
 
-function EmptyState({ hasSearched, failed, hiddenCount, onShowAll }) {
+function EmptyState({ hasSearched, failed, hiddenCount, onShowAll, apiEmpty, onSearchNow }) {
   if (!hasSearched) return (
     <div style={{ padding: "56px 24px", textAlign: "center" }}>
       <div style={{ fontSize: 48, marginBottom: 16 }}>🔎</div>
@@ -166,10 +183,13 @@ function EmptyState({ hasSearched, failed, hiddenCount, onShowAll }) {
       <p style={{ fontSize: 13, color: "var(--t2)" }}>
         {failed
           ? "See the message above."
-          : hiddenCount
+          : apiEmpty
+            ? "No new jobs right now. Try again after 24 hours, or search now."
+            : hiddenCount
             ? `${hiddenCount === 1 ? "1 job was" : `${hiddenCount} jobs were`} found on sites you did not select.`
             : "Try a different role, location or time filter."}
       </p>
+      {!failed && onSearchNow ? <button type="button" onClick={onSearchNow} style={{ ...noteButton, marginTop: 14, marginRight: 8 }}>Search new jobs now</button> : null}
       {!failed && hiddenCount ? <button type="button" onClick={onShowAll} style={{ ...noteButton, marginTop: 14 }}>Show all sites</button> : null}
     </div>
   );
@@ -290,6 +310,56 @@ export default function JobSearchPage() {
   const [direction, setDirection]       = useState("asc");
   const [page, setPage]                 = useState(1);
   const [view, setView]                 = useState("cards"); // "cards" | "table"
+  const [history, setHistory]           = useState([]);
+  const [opened, setOpened]             = useState(null); // the history entry on screen
+  const [historyOpen, setHistoryOpen]   = useState(true);
+  const userActed                       = useRef(false);
+
+  // After a refresh, show the latest search again. No search credit is used.
+  useEffect(() => {
+    let live = true;
+    fetchSearchHistory()
+      .then(async (searches) => {
+        if (!live) return;
+        setHistory(searches);
+        if (!searches.length || userActed.current) return;
+        const latest = await fetchSearchHistoryEntry((searches.find(item => item.jobCount) || searches[0])._id);
+        if (live && !userActed.current) showSearch(latest);
+      })
+      .catch(() => {}); // the page still works without history
+    return () => { live = false; };
+  }, []);
+
+  function showSearch(search) {
+    const platforms = search.platforms?.length ? search.platforms : PLATFORM_OPTIONS;
+    setFilters({ role: search.role, location: search.location, platforms, timeFilter: search.timeFilter || initialFilters.timeFilter });
+    setJobs((search.jobs || []).map(normalizeJobRow));
+    setHiddenCount(search.hiddenCount || 0);
+    setSearchedPlatforms(platforms);
+    setOpened(search);
+    setCache(null); setSearchSummary(null); setError(""); setToast(null);
+    setSuccess(true); setHasSearched(true); setPage(1);
+  }
+
+  async function openFromHistory(id) {
+    userActed.current = true;
+    try {
+      showSearch(await fetchSearchHistoryEntry(id));
+    } catch (err) {
+      setToast({ type: "error", message: err?.response?.data?.message || "Could not open that search." });
+    }
+  }
+
+  async function removeFromHistory(id) {
+    userActed.current = true;
+    try {
+      await deleteSearchHistoryEntry(id);
+      setHistory(prev => prev.filter(item => item._id !== id));
+      if (opened?._id === id) clearFilters();
+    } catch {
+      setToast({ type: "error", message: "Could not remove that search." });
+    }
+  }
 
   // ── sorting + pagination (unchanged logic) ─────────────────────────────
   const sortedRows = useMemo(() => {
@@ -326,7 +396,8 @@ export default function JobSearchPage() {
   // ── handlers (unchanged logic) ─────────────────────────────────────────
   async function handleSearch({ refresh = false, platforms = filters.platforms } = {}) {
     if (!platforms.length || loading) return;
-    setLoading(true); setError(""); setSuccess(false); setHasSearched(true); setToast(null);
+    userActed.current = true;
+    setLoading(true); setError(""); setSuccess(false); setHasSearched(true); setToast(null); setOpened(null);
     try {
       const data       = await runScraper({ ...filters, platforms, refresh });
       setCache(data.cache || null);
@@ -344,7 +415,10 @@ export default function JobSearchPage() {
     } catch (err) {
       const msg = err?.response?.data?.message || "The search could not be completed. Please try again.";
       setError(msg); setJobs([]); setCache(null); setSearchSummary(null); setHiddenCount(0);
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+      fetchSearchHistory().then(setHistory).catch(() => {});
+    }
   }
 
   function showAllSites() {
@@ -353,6 +427,7 @@ export default function JobSearchPage() {
   }
 
   function clearFilters() {
+    userActed.current = true; setOpened(null);
     setFilters(initialFilters); setJobs([]); setHiddenCount(0); setSearchSummary(null);
     setError(""); setSuccess(false); setPage(1); setHasSearched(false); setCache(null);
   }
@@ -518,6 +593,10 @@ export default function JobSearchPage() {
                 ))}
               </div>
 
+              <button type="button" onClick={() => setHistoryOpen(open => !open)} aria-expanded={historyOpen} style={{ padding: "7px 12px", borderRadius: 9, fontSize: 12, fontWeight: 700, cursor: "pointer", background: historyOpen ? "#2563eb" : "var(--bg-card2)", border: `1px solid ${historyOpen ? "#2563eb" : "var(--border)"}`, color: historyOpen ? "#fff" : "var(--t2)" }}>
+                🕘 Job history ({history.length})
+              </button>
+
               {/* Export buttons */}
               <button
                 onClick={() => exportJobsAsCsv(jobs)}
@@ -536,6 +615,15 @@ export default function JobSearchPage() {
             </div>
           </div>
 
+          {historyOpen ? <SearchHistory searches={history} openedId={opened?._id} busy={loading} onOpen={openFromHistory} onRemove={removeFromHistory} /> : null}
+
+          {success && opened ? (
+            <div role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 12, padding: "11px 16px", fontSize: 13, color: "var(--t2)" }}>
+              <span>From your history: results of {new Date(opened.fetchedAt).toLocaleString()}. No search credit used. Older jobs may have closed.</span>
+              <button type="button" onClick={() => handleSearch({ refresh: true })} disabled={loading} style={noteButton}>Search new jobs now</button>
+            </div>
+          ) : null}
+
           {/* Error banner */}
           {error && (
             <div style={{
@@ -550,13 +638,11 @@ export default function JobSearchPage() {
           {success && cache ? (
             <div role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 12, padding: "11px 16px", fontSize: 13, color: "var(--t2)" }}>
               <span>
-                {cache.hit
-                  ? `Saved result from ${new Date(cache.fetchedAt).toLocaleString()}. No search credit used. Older jobs may have closed.`
-                  : `Fresh result.${cache.remaining !== undefined ? ` ${cache.remaining} new searches left today.` : ""}`}
+                {describeResult(cache)}
               </span>
-              {cache.hit ? (
+              {cache.hit || cache.apiEmpty ? (
                 <button type="button" onClick={() => handleSearch({ refresh: true })} disabled={loading} style={{ padding: "7px 14px", borderRadius: 9, border: "1px solid #2563eb", background: "#2563eb", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
-                  Get fresh results
+                  Search new jobs now
                 </button>
               ) : null}
             </div>
@@ -577,7 +663,9 @@ export default function JobSearchPage() {
             {loading ? (
               <LoadingState />
             ) : !jobs.length ? (
-              <EmptyState hasSearched={hasSearched} failed={Boolean(error)} hiddenCount={hiddenCount} onShowAll={showAllSites} />
+              <EmptyState hasSearched={hasSearched} failed={Boolean(error)} hiddenCount={hiddenCount} onShowAll={showAllSites}
+                apiEmpty={Boolean(cache?.apiEmpty || (opened && !opened.jobCount))}
+                onSearchNow={success ? () => handleSearch({ refresh: true }) : undefined} />
             ) : view === "cards" ? (
               <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                 {visibleRows.map((job, i) => (

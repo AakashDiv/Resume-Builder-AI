@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { body } from "express-validator";
-import { runScraper } from "../controllers/scraper.controller.js";
+import { removeSearchHistoryEntry, runScraper, searchHistory, searchHistoryEntry } from "../controllers/scraper.controller.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = Router();
@@ -16,5 +16,9 @@ router.post(
   ],
   runScraper
 );
+
+router.get("/history", authMiddleware, searchHistory);
+router.get("/history/:id", authMiddleware, searchHistoryEntry);
+router.delete("/history/:id", authMiddleware, removeSearchHistoryEntry);
 
 export default router;

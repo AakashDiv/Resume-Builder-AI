@@ -1,6 +1,7 @@
 import { env } from "../config/env.js";
 import ApiError from "../utils/ApiError.js";
 import { cachedSearch } from "./jobSearchCache.service.js";
+import { readJobContact } from "../utils/jobContact.js";
 
 function cleanText(value) {
   return String(value || "")
@@ -56,6 +57,7 @@ function normalizeJSearchJob(job = {}) {
     company: cleanText(job.employer_name),
     location: buildLocation(job),
     description: cleanText(job.job_description),
+    contact: readJobContact(cleanText(job.job_description)), // read before any trimming
     salary: buildSalary(job),
     applyUrl,
     url: applyUrl,
@@ -248,5 +250,7 @@ export async function executeScraper({ role = "", location = "", platforms = [],
   }
 
   const { jobs, hiddenCount } = filterByPlatforms(dedupeJobs(result.jobs), platforms);
-  return { jobs, hiddenCount, source: "jsearch", cache: result.cache };
+  // Results saved before contacts were read get theirs from the saved description.
+  const withContact = jobs.map((job) => ({ ...job, contact: job.contact || readJobContact(job.description) }));
+  return { jobs: withContact, hiddenCount, source: "jsearch", cache: result.cache };
 }

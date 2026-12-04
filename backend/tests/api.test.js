@@ -86,6 +86,37 @@ describe("plan limits", () => {
   });
 });
 
+describe("job search history", () => {
+  it("keeps a user's results for 30 days and hides them from others", async () => {
+    await mongoose.connect(DB);
+    await mongoose.connection.collection("jobsearchcaches").insertOne({
+      key: "history tester|pune|last 7 days|in", fetchedAt: new Date(), expiresAt: new Date(Date.now() + 86400000),
+      jobs: [{ externalId: "h1", title: "History Tester", company: "Demo", platform: "LinkedIn", url: "https://example.test/h1", description: "Testing work" }]
+    });
+    await mongoose.disconnect();
+
+    const owner = await newUser({ pro: false });
+    const other = await newUser({ pro: false });
+    const query = { role: "History Tester", location: "Pune", timeFilter: "Last 7 Days", platforms: ["LinkedIn"] };
+    for (let i = 0; i < 2; i += 1) assert.equal((await call("POST", "/scraper/run", owner.token, { ...query })).status, 200);
+
+    const { body } = await call("GET", "/scraper/history", owner.token);
+    assert.equal(body.searches.length, 1);
+    assert.equal(body.searches[0].jobCount, 1);
+    assert.equal(body.searches[0].jobs, undefined);
+    const path = `/scraper/history/${body.searches[0]._id}`;
+    assert.equal((await call("GET", path, owner.token)).body.search.jobs[0].title, "History Tester");
+
+    assert.equal((await call("GET", "/scraper/history", other.token)).body.searches.length, 0);
+    assert.equal((await call("GET", path, other.token)).status, 404);
+    await call("DELETE", path, other.token);
+    assert.equal((await call("GET", path, owner.token)).status, 200);
+    await call("DELETE", path, owner.token);
+    assert.equal((await call("GET", path, owner.token)).status, 404);
+    assert.equal((await call("GET", "/scraper/history")).status, 401);
+  });
+});
+
 describe("saved resumes", () => {
   it("are private to their owner and keep one primary", async () => {
     const owner = await newUser();

@@ -6,6 +6,7 @@ import JobSearchCache from "../models/JobSearchCache.js";
 import SearchUsage from "../models/SearchUsage.js";
 import ApiError from "../utils/ApiError.js";
 import { env } from "../config/env.js";
+import { citiesOf, mentionsCity } from "../utils/cities.js";
 
 const HOUR = 60 * 60 * 1000;
 const EMPTY_RESULT_HOURS = 24;
@@ -28,6 +29,54 @@ async function quietly(action, fallback = null) {
     console.warn("[job-cache]", error.message);
     return fallback;
   }
+}
+
+/* A saved search for a shorter period also answers a longer one. */
+const WITHIN = {
+  "last 7 days": ["last 7 days", "last 3 days", "last 24 hours"],
+  "last 3 days": ["last 3 days", "last 24 hours"]
+};
+
+/*
+ * Saved jobs for the same role in any of the cities asked for, even when they were
+ * saved by a search that named the cities differently.
+ */
+async function savedForCities(query, maxAgeHours) {
+  const [role, location, timeFilter, country] = searchKey(query).split("|");
+  const wanted = citiesOf(location);
+  if (!role || !wanted.length) return null;
+
+  const escaped = role.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const now = Date.now();
+  const rows = await quietly(
+    () => JobSearchCache.find({ key: new RegExp(`^${escaped}\\|`), expiresAt: { $gt: new Date(now) }, "jobs.0": { $exists: true } }).sort({ fetchedAt: -1 }).limit(50).lean(),
+    []
+  );
+
+  const jobs = [];
+  const seen = new Set();
+  const cities = new Set();
+  let fetchedAt;
+  for (const row of rows) {
+    const [, savedLocation, savedTime, savedCountry] = row.key.split("|");
+    if (savedCountry !== country || !(WITHIN[timeFilter] || [timeFilter]).includes(savedTime)) continue;
+    if (maxAgeHours && now - row.fetchedAt.getTime() >= maxAgeHours * HOUR) continue;
+    const saved = citiesOf(savedLocation);
+    const shared = saved.filter((city) => wanted.includes(city));
+    if (!shared.length) continue;
+    // A search that also covered other cities gives only the jobs placed in the ones asked for.
+    const onlyWanted = shared.length === saved.length;
+    for (const job of row.jobs) {
+      const id = job.externalId || job.url || `${job.company}|${job.title}`;
+      const matched = wanted.filter((city) => mentionsCity(job.location, city));
+      if (seen.has(id) || (!onlyWanted && !matched.length)) continue;
+      seen.add(id);
+      jobs.push(job);
+      (matched.length ? matched : shared).forEach((city) => cities.add(city));
+      fetchedAt ||= row.fetchedAt;
+    }
+  }
+  return jobs.length ? { jobs, cities: [...cities], fetchedAt } : null;
 }
 
 /* Takes one search from today's allowance and returns a function that gives it back. */
@@ -68,11 +117,21 @@ export async function cachedSearch(query, fetcher, { userId, plan, refresh = fal
   const key = searchKey(query);
   const now = Date.now();
 
+  const fromCities = (found, extra) => ({
+    jobs: found.jobs,
+    skipped: false,
+    cache: { hit: true, fetchedAt: found.fetchedAt, cities: found.cities, ...extra }
+  });
+
   if (!refresh && env.jobCacheDays > 0) {
     const saved = await quietly(() => JobSearchCache.findOne({ key, expiresAt: { $gt: new Date(now) } }).lean());
-    if (saved && (!maxAgeHours || now - saved.fetchedAt.getTime() < maxAgeHours * HOUR)) {
+    const usable = saved && (!maxAgeHours || now - saved.fetchedAt.getTime() < maxAgeHours * HOUR);
+    if (usable && saved.jobs.length) {
       return { jobs: saved.jobs, skipped: false, cache: { hit: true, fetchedAt: saved.fetchedAt } };
     }
+    const nearby = await savedForCities(query, maxAgeHours);
+    if (nearby) return fromCities(nearby, { apiEmpty: Boolean(usable) });
+    if (usable) return { jobs: [], skipped: false, cache: { hit: true, fetchedAt: saved.fetchedAt, apiEmpty: true } };
   }
 
   const allowance = userId ? await reserveSearch(userId, plan) : null;
@@ -106,5 +165,10 @@ export async function cachedSearch(query, fetcher, { userId, plan, refresh = fal
     );
   }
 
-  return { ...result, cache: { hit: false, fetchedAt, ...(allowance ? { remaining } : {}) } };
+  const usage = allowance ? { remaining } : {};
+  if (!found && env.jobCacheDays > 0) {
+    const nearby = await savedForCities(query, maxAgeHours);
+    if (nearby) return fromCities(nearby, { apiEmpty: true, ...usage });
+  }
+  return { ...result, cache: { hit: false, fetchedAt, ...(found ? {} : { apiEmpty: true }), ...usage } };
 }

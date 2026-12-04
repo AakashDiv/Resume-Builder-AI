@@ -44,6 +44,7 @@ export const env = {
   rapidApiKey: process.env.RAPIDAPI_KEY || "",
   openWebNinjaApiKey: process.env.OPENWEBNINJA_API_KEY || "",
   jsearchCountry: (process.env.JSEARCH_COUNTRY || "in").toLowerCase(),
+  searchHistoryDays: Math.max(0, Number(process.env.SEARCH_HISTORY_DAYS ?? 30) || 0),
   jobCacheDays: Math.max(0, Number(process.env.JOB_CACHE_DAYS ?? 30) || 0),
   jobSearchesPerDayFree: Math.max(0, Number(process.env.JOB_SEARCHES_PER_DAY_FREE ?? 1) || 0),
   jobSearchesPerDayPro: Math.max(0, Number(process.env.JOB_SEARCHES_PER_DAY_PRO ?? 10) || 0),

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import EmailApply from "./EmailApply.jsx";
 import { useResumeBuilder } from "../context/ResumeBuilderContext.jsx";
 import { scoreResume } from "../services/resumeApi.js";
 import { fetchDefaultResumeText } from "../services/savedResumeApi.js";
@@ -18,6 +19,7 @@ export default function JobActions({ job }) {
   const [match, setMatch] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [emailOpen, setEmailOpen] = useState(false);
   const description = String(job.description || "").trim();
   const hasDescription = description.length >= MIN_DESCRIPTION;
 
@@ -62,6 +64,17 @@ export default function JobActions({ job }) {
       >
         Prepare to apply
       </button>
+      {job.contact?.email ? (
+        <button type="button" style={style} onClick={() => setEmailOpen((open) => !open)} aria-expanded={emailOpen}>
+          ✉ Email to apply
+        </button>
+      ) : null}
+      {job.contact?.asksPayment ? (
+        <span style={{ fontSize: 11, color: "#d97706", flexBasis: "100%" }}>
+          ⚠ This post mentions a fee or deposit. Genuine employers do not ask candidates to pay.
+        </span>
+      ) : null}
+      {emailOpen && job.contact?.email ? <EmailApply job={job} onClose={() => setEmailOpen(false)} /> : null}
       {match?.missing_keywords?.length ? (
         <span style={{ fontSize: 11, color: "var(--t3)", flexBasis: "100%" }}>
           Missing: {match.missing_keywords.slice(0, 6).join(", ")}
