@@ -190,7 +190,7 @@ function EmptyState({ hasSearched, failed, hiddenCount, onShowAll, apiEmpty, onS
             : "Try a different role, location or time filter."}
       </p>
       {!failed && onSearchNow ? <button type="button" onClick={onSearchNow} style={{ ...noteButton, marginTop: 14, marginRight: 8 }}>Search new jobs now</button> : null}
-      {!failed && hiddenCount ? <button type="button" onClick={onShowAll} style={{ ...noteButton, marginTop: 14 }}>Show all sites</button> : null}
+      {!failed && hiddenCount ? <button type="button" onClick={onShowAll} style={{ ...noteButton, marginTop: 14 }}>Show jobs from other sites</button> : null}
     </div>
   );
 }
@@ -335,7 +335,7 @@ export default function JobSearchPage() {
     setFilters({ role: search.role, location: search.location, platforms, timeFilter: search.timeFilter || initialFilters.timeFilter });
     setJobs((search.jobs || []).map(normalizeJobRow));
     setHiddenCount(search.hiddenCount || 0);
-    setSearchedPlatforms(platforms);
+    setSearchedPlatforms(search.platforms || []);
     setOpened(search);
     setCache(null); setSearchSummary(null); setError(""); setToast(null);
     setSuccess(true); setHasSearched(true); setPage(1);
@@ -394,8 +394,10 @@ export default function JobSearchPage() {
   }
 
   // ── handlers (unchanged logic) ─────────────────────────────────────────
-  async function handleSearch({ refresh = false, platforms = filters.platforms } = {}) {
-    if (!platforms.length || loading) return;
+  // `otherSites` asks for everything found, including sites that cannot be selected.
+  async function handleSearch({ refresh = false, otherSites = false } = {}) {
+    const platforms = otherSites ? [] : filters.platforms;
+    if ((!otherSites && !platforms.length) || loading) return;
     userActed.current = true;
     setLoading(true); setError(""); setSuccess(false); setHasSearched(true); setToast(null); setOpened(null);
     try {
@@ -422,8 +424,7 @@ export default function JobSearchPage() {
   }
 
   function showAllSites() {
-    setFilters(prev => ({ ...prev, platforms: PLATFORM_OPTIONS }));
-    handleSearch({ platforms: PLATFORM_OPTIONS }); // the same search, so it comes from the saved copy
+    handleSearch({ otherSites: true }); // the same search, so it comes from the saved copy
   }
 
   function clearFilters() {
@@ -502,8 +503,8 @@ export default function JobSearchPage() {
                 />
               ))}
             </div>
-            {filters.platforms.length === PLATFORM_OPTIONS.length && (
-              <p style={{ fontSize: 11, color: "var(--t3)", marginTop: 6 }}>With all selected, jobs from other sites are shown too.</p>
+            {filters.platforms.length > 0 && (
+              <p style={{ fontSize: 11, color: "var(--t3)", marginTop: 6 }}>Only jobs from the selected sites are shown.</p>
             )}
             {filters.platforms.length === 0 && (
               <p style={{ fontSize: 11, color: "#f87171", marginTop: 6 }}>Select at least one platform</p>
@@ -576,7 +577,7 @@ export default function JobSearchPage() {
                 {success ? `${jobs.length} Jobs Found` : "Job Results"}
               </h4>
               <p style={{ fontSize: 11, color: "var(--t3)" }}>
-                {!success ? "Run a search to load jobs" : searchedPlatforms.length === PLATFORM_OPTIONS.length ? "From all sites" : `Filtered to ${searchedPlatforms.join(", ")}`}
+                {!success ? "Run a search to load jobs" : searchedPlatforms.length ? `Only from ${searchedPlatforms.join(", ")}` : "From all sites, including others"}
               </p>
             </div>
 
@@ -651,7 +652,7 @@ export default function JobSearchPage() {
           {success && jobs.length > 0 && hiddenCount > 0 ? (
             <div role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 12, padding: "11px 16px", fontSize: 13, color: "var(--t2)" }}>
               <span>{hiddenCount === 1 ? "1 more job is" : `${hiddenCount} more jobs are`} from sites you did not select.</span>
-              <button type="button" onClick={showAllSites} disabled={loading} style={noteButton}>Show all sites</button>
+              <button type="button" onClick={showAllSites} disabled={loading} style={noteButton}>Show jobs from other sites</button>
             </div>
           ) : null}
 

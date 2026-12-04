@@ -188,12 +188,12 @@ const plain = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g,
 
 /*
  * JSearch cannot be asked for particular sites, so its answer is narrowed here.
- * A posting from elsewhere is kept when it can also be applied to on a chosen site.
- * Choosing every platform (or none) shows everything, including other sites.
+ * A posting from elsewhere is kept only when it can also be applied to on a chosen site,
+ * and then links there. Naming no platform shows everything.
  */
 export function filterByPlatforms(jobs = [], platforms = []) {
   const wanted = PLATFORM_KEYS.filter((key) => (platforms || []).some((name) => plain(name) === key));
-  const showAll = !wanted.length || wanted.length === PLATFORM_KEYS.length;
+  const showAll = !wanted.length;
   const chosen = (publisher) => wanted.some((key) => plain(publisher).includes(key));
   const shown = [];
 

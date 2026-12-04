@@ -4,6 +4,7 @@ import SearchHistory from "../models/SearchHistory.js";
 import ApiError from "../utils/ApiError.js";
 import { env } from "../config/env.js";
 import { searchKey } from "./jobSearchCache.service.js";
+import { filterByPlatforms } from "./scraper.service.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_PER_USER = 50;
@@ -53,7 +54,9 @@ function ownEntry(userId, id) {
 export async function getSearch(userId, id) {
   const search = await SearchHistory.findOne(ownEntry(userId, id)).select(`${SUMMARY} jobs`).lean();
   if (!search) throw new ApiError(404, "That search is no longer in your history.");
-  return search;
+  // Entries saved under the earlier rule can still hold jobs from sites that were not selected.
+  const { jobs, hiddenCount } = filterByPlatforms(search.jobs, search.platforms);
+  return { ...search, jobs, jobCount: jobs.length, hiddenCount: (search.hiddenCount || 0) + hiddenCount };
 }
 
 export const deleteSearch = (userId, id) => SearchHistory.deleteOne(ownEntry(userId, id));

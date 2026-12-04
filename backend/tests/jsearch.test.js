@@ -73,7 +73,10 @@ describe("JSearch through OpenWeb Ninja", () => {
     assert.deepEqual(linkedin.jobs.map((item) => item.url), ["a", "c-li"]);
     assert.equal(linkedin.hiddenCount, 2);
     assert.deepEqual(filterByPlatforms(jobs, ["Naukri"]).jobs.map((item) => item.title), ["B"]);
-    assert.equal(filterByPlatforms(jobs, ["LinkedIn", "Indeed", "Naukri", "Foundit", "Glassdoor"]).jobs.length, 4);
+    const all = filterByPlatforms(jobs, ["LinkedIn", "Indeed", "Naukri", "Foundit", "Glassdoor"]);
+    assert.deepEqual(all.jobs.map((item) => item.url), ["a", "b", "c-li"]);
+    assert.equal(all.hiddenCount, 1);
+    assert.equal(filterByPlatforms(jobs, []).jobs.length, 4);
   });
 
   it("tells the user clearly when the search service fails", async () => {
