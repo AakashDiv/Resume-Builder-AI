@@ -547,7 +547,7 @@ export default function DashboardPage() {
         <StatCard icon="👤" label="Profile Ready" value={`${completion}%`}
           sub="Resume · skills · role" accent="#2563EB" isPro={isPro} />
         <StatCard icon="🎯" label="Matched Jobs" value={matchTotal}
-          sub={isPro ? "All saved matches" : "Top 10 on free"} accent="#2563EB" isPro={isPro} />
+          sub={isPro ? "All saved matches" : "Top 3 on free"} accent="#2563EB" isPro={isPro} />
         <StatCard icon="📬" label="In Queue" value={queueStatus?.queuedCount ?? 0}
           sub="Waiting to apply" accent="#fbbf24" proOnly isPro={isPro} />
         <StatCard icon="✅" label="Applied" value={applicationSummary?.applied ?? 0}
@@ -734,8 +734,8 @@ export default function DashboardPage() {
               </ResumeUploadCard>
               {[
                 { to: "/templates",          label: "🎨 Browse Templates",  pro: false },
-                { to: "/app/improve-resume", label: "✨ Improve Resume",    pro: true  },
-                { to: "/app/ats-score",      label: "📊 Check ATS Score",   pro: true  },
+                { to: "/app/improve-resume", label: "✨ Improve Resume",    pro: false },
+                { to: "/app/ats-score",      label: "📊 Check ATS Score",   pro: false },
                 { to: "/app/tailor-resume",  label: "🎯 Tailor Resume",     pro: true  },
                 { to: "/app/cover-letter",   label: "📝 Cover Letter",      pro: true  },
                 { to: "/app/profile",        label: "👤 Edit Profile",      pro: false },

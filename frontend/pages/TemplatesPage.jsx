@@ -8,7 +8,6 @@ import {
   FaEye,
   FaGaugeHigh,
   FaGrip,
-  FaHeart,
   FaLayerGroup,
   FaMagnifyingGlass,
   FaShieldHalved,
@@ -25,15 +24,10 @@ import {
 } from "framer-motion";
 import { resumeTemplates } from "../data/resumeTemplates.js";
 import TemplateThumbnail from "../components/TemplateThumbnail.jsx";
+import "./TemplatesPage.css";
 
 const categories = ["All", "Creative", "Modern", "Minimalist", "ATS", "Executive"];
-const sortOptions = ["Newest", "Most Popular"];
-
-const marketingStats = [
-  ["250", "Templates"],
-  ["50k", "Users"],
-  ["98%", "ATS Success"]
-];
+const sortOptions = ["Recommended", "Name A–Z"];
 
 function isProfessionalTemplate(template) {
   return /professional|simple|cv/i.test(`${template.id} ${template.name}`);
@@ -146,7 +140,7 @@ export default function TemplatesPage() {
   const initialCategory = searchParams.get("category") || "All";
   const [active, setActive] = useState(categories.includes(initialCategory) ? initialCategory : "All");
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("Newest");
+  const [sort, setSort] = useState("Recommended");
   const [view, setView] = useState("grid");
   const [previewTemplate, setPreviewTemplate] = useState(null);
 
@@ -162,8 +156,16 @@ export default function TemplatesPage() {
       ? source.filter((item) => `${item.name} ${item.category}`.toLowerCase().includes(normalizedQuery))
       : source;
 
-    return [...searched].sort((a, b) => (sort === "Most Popular" ? badgeFor(b).rank - badgeFor(a).rank : 0));
+    if (sort === "Recommended") return searched;
+    return [...searched].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   }, [active, query, sort]);
+
+  useEffect(() => {
+    if (!previewTemplate) return undefined;
+    const closeOnEscape = (event) => { if (event.key === "Escape") setPreviewTemplate(null); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [previewTemplate]);
 
   /* Mouse-tracking 3D tilt — same spring setup as HP4 */
   const mouseX = useMotionValue(0);
@@ -255,31 +257,14 @@ export default function TemplatesPage() {
         </section>
 
         {/* Upload existing resume strip */}
-        <div style={{
-          display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap",
-          padding: "14px 20px", margin: "0 0 0 0",
-          background: "rgba(37,99,235,0.05)", borderBottom: "1px solid rgba(37,99,235,0.12)",
-          borderTop: "1px solid rgba(37,99,235,0.12)"
-        }}>
-          <div style={{ flex: 1, minWidth: 180 }}>
-            <p style={{ fontSize: 13, fontWeight: 700, color: "var(--t1, #0f172a)", marginBottom: 2 }}>
-              Already have a resume?
-            </p>
-            <p style={{ fontSize: 12, color: "var(--t3, #94a3b8)" }}>
-              Upload it to auto-fill the builder, then pick a template below.
-            </p>
+        <div className="ntf-upload">
+          <div className="ntf-upload-copy">
+            <p>Already have a resume?</p>
+            <span>Upload it to auto-fill the builder, then pick a template below.</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <ResumeUploadCard
-              style={{
-                padding: "9px 20px", borderRadius: 10, border: "1px solid rgba(37,99,235,0.4)",
-                background: "linear-gradient(135deg, #2563EB, #0EA5C8)",
-                color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap"
-              }}
-            >
-              ⬆ Upload Existing Resume
-            </ResumeUploadCard>
-            <span style={{ fontSize: 12, color: "var(--t3, #94a3b8)", fontWeight: 600 }}>OR choose a template below</span>
+          <div className="ntf-upload-action">
+            <ResumeUploadCard className="ntf-upload-btn">⬆ Upload Existing Resume</ResumeUploadCard>
+            <span>OR choose a template below</span>
           </div>
         </div>
 
@@ -305,7 +290,7 @@ export default function TemplatesPage() {
 
               <div className="ntf-controls">
                 <span className="ntf-count">
-                  <strong>{filtered.length}</strong> templates
+                  <strong>{filtered.length}</strong> {filtered.length === 1 ? "template" : "templates"}
                 </span>
                 <select
                   className="ntf-sort"
@@ -369,6 +354,14 @@ export default function TemplatesPage() {
               ))}
             </div>
           </AnimatePresence>
+
+          {filtered.length === 0 ? (
+            <div className="ntf-empty" role="status">
+              <h2>No templates found</h2>
+              <p>Try a different word or look through all templates.</p>
+              <button type="button" onClick={() => { setQuery(""); setActive("All"); }}>Show all templates</button>
+            </div>
+          ) : null}
         </section>
       </section>
 
@@ -441,9 +434,6 @@ function TemplateCard({ template, onUse, onPreview, index }) {
       <div className="nh-template-card-preview">
         <span className={`nh-template-badge ${badge.type}`}>{badge.label}</span>
         <span className="nh-template-ats-score">{meta.atsScore} ATS Score</span>
-        <button type="button" className="nh-template-favorite" aria-label={`Save ${template.name}`}>
-          <FaHeart />
-        </button>
 
         {/* 3D-tilting paper */}
         <motion.div

@@ -9,6 +9,7 @@ import { generateCoverLetterForJob } from "../services/coverLetter.service.js";
 import { saveExtractedCandidateProfile } from "../services/profile.service.js";
 import { getResumeSuggestionLibrary } from "../services/resumeSuggestions.service.js";
 import { parseResumeFile } from "../services/resumeParse.service.js";
+import { reserveUsage } from "../services/usageLimit.service.js";
 
 export const generateResume = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
@@ -25,7 +26,18 @@ export const generateResume = asyncHandler(async (req, res) => {
 });
 
 export const improveResume = asyncHandler(async (req, res) => {
-  const result = await improveResumeFromUpload(req.file);
+  const allowance = await reserveUsage(req.user, "aiImprove");
+  let result;
+  try {
+    result = await improveResumeFromUpload(req.file);
+  } catch (error) {
+    await allowance.release();
+    throw error;
+  }
+  if (result.aiUsed === false) {
+    await allowance.release(); // the AI service is off, so nothing is counted
+    allowance.usage.remaining += 1;
+  }
   let profile = null;
 
   try {
@@ -43,6 +55,7 @@ export const improveResume = asyncHandler(async (req, res) => {
 
   res.status(200).json({
     ...result,
+    usage: allowance.usage,
     profileSaved: Boolean(profile),
     profile
   });
@@ -54,8 +67,15 @@ export const scoreResume = asyncHandler(async (req, res) => {
     throw new ApiError(400, errors.array()[0].msg);
   }
 
-  const result = scoreResumeAgainstJobDescription(req.body);
-  res.status(200).json(result);
+  const allowance = await reserveUsage(req.user, "atsScore");
+  let result;
+  try {
+    result = scoreResumeAgainstJobDescription(req.body);
+  } catch (error) {
+    await allowance.release();
+    throw error;
+  }
+  res.status(200).json({ ...result, usage: allowance.usage });
 });
 
 export const tailorResume = asyncHandler(async (req, res) => {

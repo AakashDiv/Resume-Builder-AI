@@ -7,6 +7,7 @@ import ApiError from "../utils/ApiError.js";
 import { buildJobEmbeddingText, cosineSimilarity, getEmbedding, hasUsableEmbedding, toPercentageScore } from "./embedding.service.js";
 import { enqueueAutoApply } from "./queueService.js";
 
+const FREE_MATCH_LIMIT = 3;
 const MATCH_THRESHOLD = Math.max(0, Math.min(100, Number(process.env.MATCH_THRESHOLD || 72)));
 
 const STOP_WORDS = new Set([
@@ -370,7 +371,7 @@ export async function getMatchedJobsForUser(userId) {
     .populate("jobId");
 
   if (user.plan !== "pro") {
-    query.limit(10);
+    query.limit(FREE_MATCH_LIMIT);
   }
 
   const [matches, total] = await Promise.all([

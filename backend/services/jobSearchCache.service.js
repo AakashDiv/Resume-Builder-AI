@@ -46,7 +46,9 @@ async function reserveSearch(userId, plan) {
 
   if (usage.count > limit) {
     await release();
-    throw new ApiError(429, `You have used today's ${limit} new searches. Saved searches still work, or try again tomorrow.`);
+    const used = limit === 1 ? "today's new search" : `today's ${limit} new searches`;
+    const upgrade = plan === "pro" ? "" : ` Pro gives you ${env.jobSearchesPerDayPro} a day.`;
+    throw new ApiError(429, `You have used ${used}. Saved searches still work, or try again tomorrow.${upgrade}`);
   }
   const refundEmpty = () =>
     quietly(() =>

@@ -35,6 +35,7 @@ function fallbackImprove(parsed) {
   );
 
   return {
+    aiUsed: false,
     rawText: parsed.rawText || "",
     comparison: {
       before: {

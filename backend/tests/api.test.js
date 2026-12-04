@@ -67,6 +67,25 @@ after(async () => {
   await connection.close();
 });
 
+describe("plan limits", () => {
+  it("allows a free account three ATS score checks a day and Pro more", async () => {
+    const body = { resumeText: "React and Node.js developer with five years of experience.", jobDescriptionText: "We need experience with React and GraphQL." };
+    const free = await newUser({ pro: false });
+    for (const remaining of [2, 1, 0]) {
+      const score = await call("POST", "/resume/score", free.token, body);
+      assert.equal(score.status, 200);
+      assert.equal(score.body.usage.remaining, remaining);
+    }
+    const blocked = await call("POST", "/resume/score", free.token, body);
+    assert.equal(blocked.status, 429);
+    assert.match(blocked.body.message, /Pro gives you 20 a day/);
+    await call("POST", "/billing/test-pro", free.token);
+    const upgraded = await call("POST", "/resume/score", free.token, body);
+    assert.equal(upgraded.status, 200);
+    assert.equal(upgraded.body.usage.limit, 20);
+  });
+});
+
 describe("saved resumes", () => {
   it("are private to their owner and keep one primary", async () => {
     const owner = await newUser();

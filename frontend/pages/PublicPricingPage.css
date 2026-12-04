@@ -1,0 +1,44 @@
+/* Pricing in the same blue and violet as the homepage. */
+.pricing-page { --price-blue: #1d4ed8; --price-violet: #7c3aed; --price-soft: rgba(37, 99, 235, 0.08); background: var(--bg); color: var(--t1); }
+.theme-dark .pricing-page { --price-blue: #60a5fa; --price-violet: #a78bfa; --price-soft: rgba(96, 165, 250, 0.14); }
+
+.pricing-page .pricing-hero { position: relative; overflow: hidden; padding: 72px 24px 44px; text-align: center; }
+.pricing-page .pricing-hero::before { content: ""; position: absolute; top: -180px; left: 50%; width: 760px; height: 460px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, rgba(124, 58, 237, 0.05) 45%, transparent 70%); pointer-events: none; }
+.pricing-page .pricing-hero > * { position: relative; }
+.pricing-page .pricing-eyebrow { display: inline-block; margin: 0 0 18px; padding: 7px 16px; border: 1px solid rgba(37, 99, 235, 0.22); border-radius: 999px; background: var(--price-soft); color: var(--price-blue); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.pricing-page h1 { margin: 0 0 14px; color: var(--t1); font-size: clamp(32px, 4vw, 50px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.pricing-page h1 span { background: linear-gradient(120deg, #2563eb 0%, #7c3aed 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pricing-page .pricing-intro { max-width: 500px; margin: 0 auto; color: var(--t2); font-size: 16px; line-height: 1.65; }
+
+.pricing-page .pricing-plans { padding: 0 24px 76px; }
+.pricing-page .pricing-grid { display: grid; max-width: 860px; margin: 0 auto; grid-template-columns: 1fr 1fr; gap: 24px; }
+.pricing-page .plan { position: relative; display: flex; min-width: 0; flex-direction: column; padding: 32px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-card); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05); }
+.pricing-page .plan.is-pro { border: 2px solid #2563eb; padding: 31px; box-shadow: 0 18px 46px rgba(37, 99, 235, 0.16); }
+.pricing-page .plan-badge { position: absolute; top: 20px; right: 20px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; }
+.pricing-page .plan-name { margin: 0 0 12px; color: var(--t3); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; }
+.pricing-page .plan.is-pro .plan-name { color: var(--price-blue); }
+.pricing-page .plan-price { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 8px; }
+.pricing-page .plan-price strong { color: var(--t1); font-size: 48px; font-weight: 800; line-height: 1; }
+.pricing-page .plan.is-pro .plan-price strong { color: var(--price-blue); }
+.pricing-page .plan-price span { margin-bottom: 8px; color: var(--t2); font-size: 14px; }
+.pricing-page .plan-note { margin: 0 0 24px; color: var(--t2); font-size: 13px; }
+.pricing-page .plan ul { flex: 1; margin: 0 0 28px; padding: 0; list-style: none; }
+.pricing-page .plan li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); color: var(--t1); font-size: 13px; }
+.pricing-page .plan li i { display: grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; border-radius: 50%; background: var(--price-soft); color: var(--price-blue); font-size: 11px; font-style: normal; font-weight: 800; }
+.pricing-page .plan li.is-missing { color: var(--t3); }
+.pricing-page .plan li.is-missing i { background: transparent; color: var(--t3); }
+.pricing-page .plan > button { width: 100%; justify-content: center; padding: 14px; font-size: 14px; }
+.pricing-page .plan-foot { margin: 10px 0 0; color: var(--t3); font-size: 11px; text-align: center; }
+
+.pricing-page .pricing-faq { max-width: 748px; margin: 0 auto; padding: 0 24px 80px; }
+.pricing-page .pricing-faq h2 { margin: 0 0 32px; color: var(--t1); font-size: 28px; font-weight: 800; text-align: center; }
+.pricing-page .pricing-faq article { margin-bottom: 12px; padding: 20px 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); }
+.pricing-page .pricing-faq h3 { margin: 0 0 8px; color: var(--t1); font-size: 14px; font-weight: 700; }
+.pricing-page .pricing-faq p { margin: 0; color: var(--t2); font-size: 13px; line-height: 1.7; }
+
+@media (max-width: 760px) {
+  .pricing-page .pricing-hero { padding-top: 48px; }
+  .pricing-page .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+  .pricing-page .plan { padding: 24px; }
+  .pricing-page .plan.is-pro { padding: 23px; }
+}

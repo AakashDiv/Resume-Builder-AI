@@ -150,7 +150,7 @@ export default function AppShell() {
             >
               <NavIcon path={ICONS[item.icon]} />
               <span className="app-nav-label">{item.label}</span>
-              {(item.key === "improve-resume" || item.key === "tailor-resume" ||
+              {(item.key === "tailor-resume" ||
                 item.key === "cover-letter" || item.key === "applications") && !isPro && (
                 <span className="app-nav-tag">PRO</span>
               )}

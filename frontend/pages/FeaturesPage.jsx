@@ -200,7 +200,7 @@ const FEATURES = [
     id: "ats", icon: FaGaugeHigh, accent: "#7c3aed", badge: "Free", label: "ATS Score",
     title: "Know your score before a recruiter does",
     text: "Compare your resume with any job description and see what is missing.",
-    points: ["Score with a section-by-section breakdown", "Missing keywords from the job post", "Your saved resume is filled in for you", "One click to fix it for that job"],
+    points: ["3 free checks a day, 20 on Pro", "Score with a section-by-section breakdown", "Missing keywords from the job post", "Your saved resume is filled in for you", "One click to fix it for that job"],
     cta: "Check my score", to: "/app/ats-score", Demo: ScoreDemo
   },
   {
@@ -214,7 +214,7 @@ const FEATURES = [
     id: "jobs", icon: FaBriefcase, accent: "#059669", badge: "Free", label: "Job Search",
     title: "Find roles and see how well you fit",
     text: "Search job platforms from one screen and act on a result without copy-pasting.",
-    points: ["Search by role, location and date posted", "Check match against your resume", "Tailor or write a cover letter from the card", "Export results as CSV"],
+    points: ["1 new search a day free, 10 on Pro", "Search by role, location and date posted", "Check match against your resume", "Tailor or write a cover letter from the card", "Export results as CSV"],
     cta: "Search jobs", to: "/app/job-search", Demo: JobsDemo
   },
   {

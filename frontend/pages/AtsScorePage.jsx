@@ -55,6 +55,11 @@ export default function AtsScorePage() {
 
   return (
     <section className="space-y-6">
+      {result?.usage ? (
+        <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
+          {result.usage.remaining} of {result.usage.limit} ATS score checks left today.
+        </p>
+      ) : null}
       <form
         onSubmit={handleSubmit}
         className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"

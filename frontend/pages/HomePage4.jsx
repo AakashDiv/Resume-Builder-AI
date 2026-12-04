@@ -56,11 +56,11 @@ const FEATURES = [
   {
     icon: FaGaugeHigh,
     accent: "#7c3aed",
-    badge: "Pro",
+    badge: "Free + Pro",
     title: "AI Resume Score & Improvement",
     desc: "Paste any job description. Instantly see your ATS compatibility score, keyword gaps, weak sections — and get AI-rewritten bullet point suggestions.",
     perks: [
-      "Instant ATS score 0–100",
+      "Instant ATS score 0–100, 3 free checks a day",
       "Keyword gap analysis",
       "AI-powered bullet rewrites",
       "Section-by-section feedback",

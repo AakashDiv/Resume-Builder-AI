@@ -610,6 +610,7 @@ export default function ResumeBuilderPage() {
   const [estimatedPages, setEstimatedPages] = useState(1);
   const [saveNotice, setSaveNotice] = useState("");
   const [fit, setFit] = useState(null);
+  const [fitUndo, setFitUndo] = useState(null); // design as it was before fitting
   const [saving, setSaving] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [handedOver] = useState(readPendingDesign);
@@ -646,6 +647,7 @@ export default function ResumeBuilderPage() {
     const saved = pending?.templateId === selectedTemplate.id ? pending.design : null;
     if (!saved) pendingDesignRef.current = null;
     setDesignSettings((prev) => ({ ...prev, ...nextDefaults, ...saved }));
+    setFitUndo(null);
   }, [selectedTemplate.id]);
 
   const completedMap = useMemo(
@@ -815,6 +817,7 @@ export default function ResumeBuilderPage() {
     const timer = window.setTimeout(() => {
       const sheet = pdfRef.current?.querySelector("[data-resume-page='true']");
       if (sheet && sheet.offsetHeight < sheet.offsetWidth * 1.5) {
+        if (fit.step > 0) setFitUndo((previous) => previous || fit.original);
         setFit(null);
         showNotice("Your resume now fits on one page.");
       } else if (fit.step < FIT_STEPS.length) {
@@ -830,6 +833,15 @@ export default function ResumeBuilderPage() {
   }, [fit]);
 
   const fitToOnePage = () => setFit({ step: 0, original: designSettings });
+
+  /* Puts back only what fitting changed, so colours and other later choices stay. */
+  function undoFit() {
+    if (!fitUndo || fit) return;
+    const fitted = Object.keys(FIT_STEPS[FIT_STEPS.length - 1]);
+    setDesignSettings((prev) => ({ ...prev, ...Object.fromEntries(fitted.map((key) => [key, fitUndo[key]])) }));
+    setFitUndo(null);
+    showNotice("Your earlier text size and spacing are back.");
+  }
 
   function showNotice(message) {
     setSaveNotice(message);
@@ -861,6 +873,7 @@ export default function ResumeBuilderPage() {
   function openSavedResume(item) {
     const templateId = getTemplateById(item.templateId).id;
     loadDraft(item.data);
+    setFitUndo(null);
     if (templateId !== selectedTemplate.id) {
       pendingDesignRef.current = { templateId, design: item.designSettings };
       selectTemplate(templateId);
@@ -1003,6 +1016,8 @@ export default function ResumeBuilderPage() {
             openPreview: () => setIsPreviewOpen(true),
             fitToOnePage,
             fitting: Boolean(fit),
+            undoFit,
+            canUndoFit: Boolean(fitUndo),
             resumeData,
             previewData: resumeForRender,
             qualityReport
@@ -1029,6 +1044,9 @@ export default function ResumeBuilderPage() {
               <button type="button" className="rb-btn" onClick={fitToOnePage} disabled={Boolean(fit)}>
                 {fit ? "Fitting..." : "Fit to 1 page"}
               </button>
+            ) : null}
+            {fitUndo && !fit ? (
+              <button type="button" className="rb-btn" onClick={undoFit}>Undo fit to 1 page</button>
             ) : null}
             <div className="premium-zoom-controls">
               <button type="button" aria-label="Zoom out" onClick={() => setPreviewZoom((value) => Math.max(0.65, Number((value - 0.1).toFixed(2))))}>−</button>
@@ -1752,6 +1770,9 @@ function FinalizeReviewPanel({ data, actions }) {
             <button type="button" onClick={actions.fitToOnePage} disabled={actions.fitting} className="!w-auto px-3">
               {actions.fitting ? "Fitting..." : "Fit to 1 page"}
             </button>
+          ) : null}
+          {actions.canUndoFit && !actions.fitting ? (
+            <button type="button" onClick={actions.undoFit} className="!w-auto px-3">Undo fit to 1 page</button>
           ) : null}
         </div>
 

@@ -12,8 +12,8 @@ const navItems = [
 ];
 
 const footerColumns = [
-  { title: "Product", links: [["Resume Builder", "/builder"], ["Templates", "/templates"], ["ATS Score", "/app/ats-score"], ["Job Search", "/app/job-search"]] },
-  { title: "Pro Features", links: [["AI Improve", "/app/improve-resume"], ["Tailor Resume", "/app/tailor-resume"], ["Cover Letter", "/app/cover-letter"], ["Application Tracker", "/app/applications"]] },
+  { title: "Product", links: [["Resume Builder", "/builder"], ["Templates", "/templates"], ["ATS Score", "/app/ats-score"], ["AI Improve", "/app/improve-resume"], ["Job Search", "/app/job-search"]] },
+  { title: "Pro Features", links: [["Tailor Resume", "/app/tailor-resume"], ["Cover Letter", "/app/cover-letter"], ["Application Tracker", "/app/applications"]] },
   { title: "Company", links: [["Blog", "/blog"], ["Pricing", "/pricing"], ["Privacy Policy", "/privacy-policy"], ["Terms", "/terms"], ["Contact", "/contact"]] }
 ];
 

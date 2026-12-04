@@ -1,34 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { fetchCurrentUser } from "../services/authApi.js";
+import { freeFeatures, proFeatures } from "../data/plans.js";
 import { activateTestAdminRole, activateTestFreePlan, activateTestProPlan, createCheckoutSession } from "../services/billingApi.js";
 
+const included = (features) => features.filter((feature) => feature.yes).map((feature) => feature.text);
+
 const plans = [
-  {
-    id: "free",
-    title: "Free",
-    price: "INR 0/month",
-    features: [
-      "JSearch-powered job search",
-      "Resume Builder",
-      "ATS Score",
-      "Basic resume improvement",
-      "Top 10 matched jobs"
-    ]
-  },
-  {
-    id: "pro",
-    title: "Pro",
-    price: "INR 299/month",
-    features: [
-      "Everything in Free",
-      "All matched jobs",
-      "Resume tailoring and cover letters",
-      "Application tracker",
-      "Auto-apply queue with 30s pacing",
-      "Daily scheduled matching and digest controls"
-    ]
-  }
+  { id: "free", title: "Free", price: "INR 0/month", features: included(freeFeatures) },
+  { id: "pro", title: "Pro", price: "INR 299/month", features: [...included(proFeatures), "Auto-apply and email alerts (coming soon)"] }
 ];
 
 export default function SubscriptionPage() {
@@ -113,8 +93,7 @@ export default function SubscriptionPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">Plan Access</p>
         <h3 className="mt-2 text-2xl font-bold">Subscription</h3>
         <p className="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-300">
-          Current plan: <span className="font-semibold uppercase">{currentPlan}</span>. Pro unlocks the automation layer:
-          full matches, queueing, application tracking, and scheduled daily work.
+          Current plan: <span className="font-semibold uppercase">{currentPlan}</span>. Pro gives you higher limits, all your job matches, tailoring, cover letters and the application tracker.
         </p>
 
         {status === "success" ? (

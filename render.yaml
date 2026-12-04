@@ -41,9 +41,17 @@ services:
       - key: JOB_CACHE_DAYS
         value: "30"
       - key: JOB_SEARCHES_PER_DAY_FREE
-        value: "3"
+        value: "1"
       - key: JOB_SEARCHES_PER_DAY_PRO
         value: "10"
+      - key: ATS_SCORES_PER_DAY_FREE
+        value: "3"
+      - key: ATS_SCORES_PER_DAY_PRO
+        value: "20"
+      - key: AI_IMPROVES_PER_MONTH_FREE
+        value: "3"
+      - key: AI_IMPROVES_PER_MONTH_PRO
+        value: "100"
       # Accounts (comma separated) that may switch Pro on and off without paying
       - key: PLAN_TEST_EMAILS
         sync: false

@@ -1,0 +1,89 @@
+/* Same look as the homepage: white hero, soft blue and violet glow, pale blue section. */
+.nh-templates-page { overflow-x: clip; background: #fff !important; }
+.nh-templates-page .nh-template-content { width: min(1240px, calc(100% - 48px)) !important; padding: 0 !important; }
+
+.nh-templates-page .nth-hero { overflow: visible; padding: 64px 0 72px; }
+.nh-templates-page .nth-hero-bg { right: auto; left: 50%; width: 100vw; transform: translateX(-50%); }
+.nh-templates-page .nth-orb { filter: none; opacity: 1; }
+.nh-templates-page .nth-orb-blue { top: -160px; right: -120px; bottom: auto; left: auto; width: 600px; height: 600px; background: radial-gradient(circle, rgba(29, 78, 216, 0.1), transparent 68%); }
+.nh-templates-page .nth-orb-violet { top: auto; right: 22%; bottom: -80px; left: auto; width: 400px; height: 400px; background: radial-gradient(circle, rgba(124, 58, 237, 0.08), transparent 68%); }
+.nh-templates-page .nth-dot-grid { background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px); mask-image: linear-gradient(to bottom right, rgba(0, 0, 0, 0.5), transparent 70%); }
+.nh-templates-page .nth-eyebrow { padding: 6px 16px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
+.nh-templates-page .nth-hero-copy h1 { color: #0a1628; font-weight: 950; line-height: 1.07; }
+.nh-templates-page .nth-gradient-text { background: linear-gradient(135deg, #1d4ed8 30%, #7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: none; }
+.nh-templates-page .nth-hero-copy p { color: #475569; font-weight: 500; line-height: 1.68; }
+.nh-templates-page .nth-hero-trust { gap: 16px; }
+.nh-templates-page .nth-hero-trust span { gap: 5px; padding: 0; border: 0; background: none; color: #64748b; font-size: 13px; backdrop-filter: none; }
+
+.nh-templates-page .ntf-upload { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 48px; padding: 20px 24px; border: 1px solid rgba(29, 78, 216, 0.14); border-radius: 18px; background: linear-gradient(135deg, #f8faff, #f5f3ff); }
+.nh-templates-page .ntf-upload-copy p { margin: 0 0 4px; color: #0f172a; font-size: 16px; font-weight: 800; }
+.nh-templates-page .ntf-upload-copy span { color: #64748b; font-size: 13px; }
+.nh-templates-page .ntf-upload-action { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.nh-templates-page .ntf-upload-action > span { color: #64748b; font-size: 12px; font-weight: 700; }
+.nh-templates-page .ntf-upload-btn { padding: 12px 22px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28); color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+
+/* The band runs edge to edge while its content stays in the column. */
+.nh-templates-page .nh-all-templates-section { padding: 44px 0 72px; background: #f8faff; box-shadow: 0 0 0 100vmax #f8faff; clip-path: inset(0 -100vmax); }
+.nh-templates-page .nh-all-templates-section::before { display: none; }
+
+.nh-templates-page .ntf-bar { overflow: visible; border: 0; background: none; box-shadow: none; }
+.nh-templates-page .ntf-row-top { padding: 0 0 20px; border: 0; }
+.nh-templates-page .ntf-search { background: #fff; }
+.nh-templates-page .ntf-tabs { justify-content: safe center; gap: 8px; padding: 2px 2px 8px; border: 0; }
+.nh-templates-page .ntf-tab { flex: 0 0 auto; gap: 7px; padding: 8px 18px; border: 1.5px solid rgba(203, 213, 225, 0.9); border-radius: 999px; background: #fff; color: #64748b; font-size: 13px; font-weight: 700; }
+.nh-templates-page .ntf-tab:hover:not(.is-active) { border-color: #1d4ed8; background: #eff6ff; color: #1d4ed8; }
+.nh-templates-page .ntf-tab.is-active { border-color: transparent; background: linear-gradient(135deg, #1d4ed8, #4f46e5); box-shadow: 0 4px 14px rgba(29, 78, 216, 0.28); color: #fff; }
+.nh-templates-page .ntf-tab-indicator { display: none; }
+.nh-templates-page .ntf-tabs { background: none !important; }
+.nh-templates-page .nh-template-info p { white-space: normal; }
+.nh-templates-page .ntf-tab.is-active .ntf-tab-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+@media (max-width: 640px) {
+  .nh-templates-page .nth-hero { padding: 44px 0 52px; }
+  .nh-templates-page .ntf-upload { margin-bottom: 32px; padding: 18px; }
+}
+
+.nh-templates-page .ntf-empty { position: relative; z-index: 1; padding: 56px 20px; border: 1px dashed var(--border2); border-radius: 16px; text-align: center; }
+.nh-templates-page .ntf-empty h2 { margin: 0 0 6px; color: var(--t1); font-size: 18px; font-weight: 800; }
+.nh-templates-page .ntf-empty p { margin: 0 0 18px; color: var(--t2); font-size: 13px; }
+.nh-templates-page .ntf-empty button { padding: 10px 18px; border-radius: 10px; background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 700; }
+
+/* Dark theme. Resume paper previews stay white on purpose. */
+.theme-dark .nh-templates-page { background: var(--bg) !important; }
+.theme-dark .nh-templates-page .nth-hero-copy h1 { color: var(--t1); }
+.theme-dark .nh-templates-page .nth-hero-copy p { color: var(--t2); }
+.theme-dark .nh-templates-page .nth-orb { opacity: 0.8; }
+.theme-dark .nh-templates-page .nth-dot-grid { background-image: radial-gradient(circle, rgba(148, 163, 184, 0.22) 1px, transparent 1px); }
+.theme-dark .nh-templates-page .nth-eyebrow { border-color: rgba(96, 165, 250, 0.3); background: rgba(96, 165, 250, 0.14); color: #93c5fd; }
+.theme-dark .nh-templates-page .nth-hero-trust span { color: var(--t2); }
+.theme-dark .nh-templates-page .nth-hero-trust svg { color: #60a5fa; }
+.theme-dark .nh-templates-page .nth-float-inner { border-color: var(--border2); background: var(--bg-card2); }
+.theme-dark .nh-templates-page .nth-float-ttl { color: var(--t1); }
+.theme-dark .nh-templates-page .nth-float-sub { color: var(--t2); }
+.theme-dark .nh-templates-page .nth-float-inner-chip { color: #93c5fd; }
+
+.theme-dark .nh-templates-page .nh-all-templates-section { background: #0e1528; box-shadow: 0 0 0 100vmax #0e1528; }
+.theme-dark .nh-templates-page .ntf-upload { border-color: var(--border2); background: var(--bg-card); }
+.theme-dark .nh-templates-page .ntf-upload-copy p { color: var(--t1); }
+.theme-dark .nh-templates-page .ntf-upload-copy span,
+.theme-dark .nh-templates-page .ntf-upload-action > span { color: var(--t2); }
+.theme-dark .nh-templates-page .ntf-tab:not(.is-active) { border-color: var(--border2); background: var(--bg-card); }
+.theme-dark .nh-templates-page .ntf-search,
+.theme-dark .nh-templates-page .ntf-search:focus-within,
+.theme-dark .nh-templates-page .ntf-sort,
+.theme-dark .nh-templates-page .ntf-view-toggle { border-color: var(--border2); background-color: var(--bg-card2); color: var(--t1); }
+.theme-dark .nh-templates-page .ntf-search input { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--t1) !important; }
+.theme-dark .nh-templates-page .ntf-count,
+.theme-dark .nh-templates-page .ntf-tab,
+.theme-dark .nh-templates-page .ntf-view-toggle button { color: var(--t2); }
+.theme-dark .nh-templates-page .ntf-count strong,
+.theme-dark .nh-templates-page .ntf-tab:hover:not(.is-active) { color: var(--t1); }
+.theme-dark .nh-templates-page .ntf-tab.is-active { color: #fff; }
+.theme-dark .nh-templates-page .ntf-view-toggle button.is-active { background: var(--bg-card); color: #60a5fa; }
+.theme-dark .nh-templates-page .ntf-tab:not(.is-active) .ntf-tab-count { background: var(--bg-card2); color: var(--t2); }
+
+.theme-dark .nh-templates-page .nh-template-card { border-color: var(--border) !important; background: var(--bg-card) !important; }
+.theme-dark .nh-templates-page .nh-template-card-preview { background: var(--bg-card2) !important; }
+.theme-dark .nh-templates-page .nh-template-card-footer { border-top-color: var(--border) !important; background: var(--bg-card) !important; }
+.theme-dark .nh-templates-page .nh-template-info h3 { color: var(--t1) !important; }
+.theme-dark .nh-templates-page .nh-template-info p { color: var(--t2) !important; }
